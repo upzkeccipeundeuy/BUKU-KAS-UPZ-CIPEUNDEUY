@@ -1,4 +1,4 @@
-/* UI POLISH — tambahan kecil. Muat SETELAH app.js.
+/* UI POLISH — muat SETELAH app.js. Menggantikan versi sebelumnya.
    Tidak mengubah data, login, maupun logika simpan. */
 (function () {
   'use strict';
@@ -12,41 +12,31 @@
     /[?&]demo=1(&|$)/.test(location.search) ||
     /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
-  /* 1. Header: judul halaman aktif + jejak menu */
-  function headerTitle() {
-    const el = $('header .header-title');
+  /* 1. Header: alamat dan kontak dari halaman Profil */
+  function identity() {
+    const el = document.getElementById('hdContact');
     if (!el) return;
-    let main = '', crumb = '';
-    const nav = document.getElementById('nav');
-    if (nav) {
-      const labels = [...nav.querySelectorAll('[aria-current="page"] .nav-label')];
-      const last = labels[labels.length - 1];
-      if (last) {
-        const desk = last.querySelector('.lbl-desk');
-        main = (desk || last).textContent.trim();
-      }
-      const group = nav.querySelector('.nav-parent.in-group .nav-label');
-      if (group) crumb = group.textContent.trim();
-    }
-    if (!main) {
-      const h = $('#page h1');
-      main = h ? h.textContent.trim() : 'Buku Kas Umum';
-    }
-    if (crumb === main) crumb = '';
-    const key = crumb + '|' + main;
-    if (el.dataset.k === key) return;
-    el.dataset.k = key;
-    el.textContent = '';
-    const c = document.createElement('span');
-    c.className = 'ht-crumb';
-    c.textContent = crumb ? crumb + ' ›' : '';
-    const m = document.createElement('span');
-    m.className = 'ht-main';
-    m.textContent = main;
-    el.append(c, m);
+    let info = {};
+    try { if (typeof profile !== 'undefined' && profile && profile.identitas) info = profile.identitas; } catch (e) {}
+    const parts = [];
+    if (info.alamat) parts.push(typeof profileAddress === 'function' ? profileAddress(info.alamat) : info.alamat);
+    if (info.telepon) parts.push('Telp. ' + info.telepon);
+    if (info.email) parts.push(info.email);
+    const text = parts.join(' · ');
+    if (el.textContent !== text) { el.textContent = text; el.title = text; }
   }
 
-  /* 2. Tabel sederhana (satu baris judul, tanpa rowspan/colspan) → kartu di HP */
+  /* 2. Tombol Login/Keluar di header memakai logika menu Login yang sudah ada */
+  const loginNav = () => document.querySelector('#nav [data-page="Login"]');
+  function authLabel() {
+    const label = document.getElementById('hdAuthLabel');
+    if (!label) return;
+    const nb = loginNav();
+    const text = nb ? (nb.querySelector('.nav-label') || nb).textContent.trim() : 'Login';
+    if (text && label.textContent !== text) label.textContent = text;
+  }
+
+  /* 3. Tabel sederhana (satu baris judul, tanpa rowspan/colspan) → kartu di HP */
   function tableCards() {
     document.querySelectorAll('#page table.sr-table, #page table.ph-table').forEach(t => {
       const head = t.tHead && t.tHead.rows;
@@ -62,7 +52,7 @@
     });
   }
 
-  /* 3. Login: sembunyikan tombol demo di produksi, tambah catatan */
+  /* 4. Halaman login: sembunyikan tombol demo di produksi, tambah catatan */
   function loginTweaks() {
     if (demoAllowed()) return;
     const demo = document.getElementById('demo');
@@ -76,7 +66,7 @@
     }
   }
 
-  /* 4. Petunjuk nominal berformat ribuan di bawah kolom angka */
+  /* 5. Petunjuk nominal berformat ribuan di bawah kolom angka */
   function setHint(input) {
     const box = input.closest('label') || input.parentElement;
     let h = box.querySelector('.money-hint');
@@ -104,7 +94,8 @@
   let queued = 0;
   function run() {
     queued = 0;
-    headerTitle();
+    identity();
+    authLabel();
     tableCards();
     loginTweaks();
     moneyInit();
@@ -112,6 +103,8 @@
   const schedule = () => { if (!queued) queued = requestAnimationFrame(run); };
 
   function start() {
+    const auth = document.getElementById('hdAuth');
+    if (auth) auth.addEventListener('click', () => { const nb = loginNav(); if (nb) nb.click(); });
     ['page', 'nav', 'modal'].forEach(id => {
       const el = document.getElementById(id);
       if (el) new MutationObserver(schedule).observe(el, { childList: true, subtree: true });

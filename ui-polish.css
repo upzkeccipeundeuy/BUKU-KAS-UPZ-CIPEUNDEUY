@@ -1,22 +1,83 @@
 /* ==========================================================
-   UI POLISH — tambahan kecil di atas style.css
-   Muat SETELAH style.css. Hanya tampilan; tidak mengubah data.
+   UI POLISH — tambahan di atas style.css (muat SETELAH style.css)
+   Hanya tampilan; tidak mengubah data. Menggantikan versi sebelumnya.
    ========================================================== */
 
-/* 1. Header: judul halaman + jejak menu */
-.header-title{display:grid;line-height:1.25;min-width:0}
-.header-title .ht-crumb{font-size:12px;font-weight:500;color:var(--muted)}
-.header-title .ht-crumb:empty{display:none}
-.header-title .ht-main{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root{--hd-h:76px;--side-gap:14px}
 
-/* 2. Teks kecil di HP dinaikkan (label menu bawah tetap ringkas) */
-@media(max-width:900px){
-  .pill,.eyebrow,.card small,.sr-tag,.sr-table .sr-tag,
-  .db-table th,.db-info dt,.dash-chips div{font-size:12px}
-  aside#sidebar nav button .nav-label{font-size:10.5px;letter-spacing:-.01em}
+/* 1. Header hijau: logo + identitas di kiri, status + login di kanan */
+header.app-header{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  position:sticky;top:0;z-index:40;height:var(--hd-h);padding:0 28px;
+  background:linear-gradient(105deg,#0f3a2a,#1a5a43);color:#fff;
+  border-bottom:0;backdrop-filter:none;box-shadow:0 4px 18px rgba(10,36,26,.18)
+}
+.hd-brand{display:flex;align-items:center;gap:14px;min-width:0}
+.hd-logo{flex:none;width:46px;height:46px;padding:4px;object-fit:contain;border-radius:12px;background:#fff}
+.hd-fallback{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#d5f0c0;color:#193527}
+.hd-logo[hidden],.hd-fallback[hidden]{display:none}
+.hd-id{display:grid;gap:2px;min-width:0;line-height:1.25}
+.hd-id strong{font-size:17px;font-weight:750;letter-spacing:-.01em}
+#hdContact{font-size:12.5px;color:#c3e3d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hdContact:empty{display:none}
+.hd-actions{flex:none;display:flex;align-items:center;gap:10px}
+.app-header .pill{background:#ffffff1f;color:#fff;border:1px solid #ffffff2e}
+.hd-auth{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:#fff;color:#123c2d;font-weight:700;box-shadow:none}
+.hd-auth:hover{filter:none;background:#e8f5ee}
+.hd-auth:focus-visible{outline:3px solid #d6b66f;outline-offset:2px}
+
+/* Menu Login dipindah ke header */
+#nav [data-page="Login"]{display:none!important}
+
+/* 2. Desktop: header penuh di atas, sidebar mengambang di bawahnya */
+@media(min-width:901px){
+  body{grid-template-columns:280px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  header.app-header{grid-column:1/-1;grid-row:1}
+  aside#sidebar{
+    grid-column:1;grid-row:2;align-self:start;position:sticky;
+    top:calc(var(--hd-h) + var(--side-gap));
+    height:calc((100vh / var(--ui-zoom,1)) - var(--hd-h) - var(--side-gap)*2);min-height:420px;
+    margin:var(--side-gap) 6px var(--side-gap) var(--side-gap);padding:14px 10px;gap:0;
+    border-radius:20px;border:1px solid #ffffff14;
+    box-shadow:0 18px 44px rgba(10,36,26,.28),0 4px 12px rgba(10,36,26,.12)
+  }
+  main{grid-column:2;grid-row:2;min-width:0}
+  .db-side{top:calc(var(--hd-h) + var(--side-gap))}
+
+  /* Teks menu samping diperkecil */
+  aside#sidebar nav{gap:3px}
+  aside#sidebar nav button{font-size:13px;min-height:40px;padding:9px 12px;gap:10px;border-radius:11px}
+  aside#sidebar nav button .nav-label{font-size:13px}
+  aside#sidebar nav button .nav-icon .ico{width:18px;height:18px}
+  aside#sidebar .nav-sub{margin-left:18px}
+  aside#sidebar .nav-sub button{font-size:12.5px;min-height:36px;padding:7px 11px}
+  aside#sidebar .nav-sub button .nav-label{font-size:12.5px}
+  aside#sidebar .nav-sub button .nav-icon .ico{width:16px;height:16px}
 }
 
-/* 3. Tabel sederhana jadi kartu di HP (kelas rt-cards ditambah oleh ui-polish.js) */
+/* 3. HP: header ringkas, menu bawah tanpa Login */
+@media(max-width:900px){
+  header.app-header{position:sticky;top:0;height:auto;min-height:60px;gap:10px;box-shadow:none;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px}
+  .hd-logo,.hd-fallback{width:38px;height:38px;border-radius:10px}
+  .hd-id strong{font-size:15px}
+  #hdContact{font-size:12px}
+  aside#sidebar nav button .nav-label{font-size:10.5px;letter-spacing:-.01em}
+  .pill,.eyebrow,.card small,.sr-tag,.sr-table .sr-tag,
+  .db-table th,.db-info dt,.dash-chips div{font-size:12px}
+}
+@media(max-width:640px){
+  /* Alamat dan kontak disembunyikan di HP. Untuk satu baris terpotong, ganti
+     "display:none" dengan "max-width:58vw". */
+  #hdContact{display:none}
+  .hd-auth{padding:8px 13px}
+}
+@media(max-width:480px){
+  .app-header .pill{display:none}
+  .hd-id strong{font-size:14px}
+}
+
+/* 4. Tabel sederhana jadi kartu di HP (kelas rt-cards ditambah oleh ui-polish.js) */
 @media screen and (max-width:640px){
   .scroll:has(>table.rt-cards),.sr-tablewrap:has(>table.rt-cards){border:0;background:transparent;overflow:visible;padding:0}
   table.rt-cards,table.rt-cards tbody{display:block;min-width:0!important;width:100%;white-space:normal}
@@ -29,15 +90,13 @@
   table.rt-cards td:empty{display:none}
 }
 
-/* 4. Dialog: tombol Simpan/Batal selalu terlihat di bawah */
+/* 5. Dialog: tombol Simpan/Batal selalu terlihat di bawah */
 dialog form>.toolbar:last-child{position:sticky;bottom:-24px;z-index:2;margin:8px -24px -24px;padding:12px 24px;background:var(--surface,#fff);border-top:1px solid var(--line)}
 @media(max-width:640px){
   dialog form>.toolbar:last-child{bottom:-16px;margin:8px -16px -16px;padding:12px 16px}
 }
 
-/* 5. Petunjuk nominal (Rp 1.250.000) di bawah kolom angka */
+/* 6. Petunjuk nominal dan catatan login */
 .money-hint{font-size:12px;font-weight:600;color:var(--green)}
 .money-hint:empty{display:none}
-
-/* 6. Catatan di halaman login */
 .login-note{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
