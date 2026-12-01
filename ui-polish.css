@@ -1,0 +1,43 @@
+/* ==========================================================
+   UI POLISH — tambahan kecil di atas style.css
+   Muat SETELAH style.css. Hanya tampilan; tidak mengubah data.
+   ========================================================== */
+
+/* 1. Header: judul halaman + jejak menu */
+.header-title{display:grid;line-height:1.25;min-width:0}
+.header-title .ht-crumb{font-size:12px;font-weight:500;color:var(--muted)}
+.header-title .ht-crumb:empty{display:none}
+.header-title .ht-main{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 2. Teks kecil di HP dinaikkan (label menu bawah tetap ringkas) */
+@media(max-width:900px){
+  .pill,.eyebrow,.card small,.sr-tag,.sr-table .sr-tag,
+  .db-table th,.db-info dt,.dash-chips div{font-size:12px}
+  aside#sidebar nav button .nav-label{font-size:10.5px;letter-spacing:-.01em}
+}
+
+/* 3. Tabel sederhana jadi kartu di HP (kelas rt-cards ditambah oleh ui-polish.js) */
+@media screen and (max-width:640px){
+  .scroll:has(>table.rt-cards),.sr-tablewrap:has(>table.rt-cards){border:0;background:transparent;overflow:visible;padding:0}
+  table.rt-cards,table.rt-cards tbody{display:block;min-width:0!important;width:100%;white-space:normal}
+  table.rt-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  table.rt-cards tr{display:grid;gap:6px;margin:0 0 10px;padding:12px 14px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px}
+  table.rt-cards td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0;border:0;text-align:right;font-size:13px;overflow-wrap:anywhere}
+  table.rt-cards td::before{content:attr(data-label);flex:none;color:var(--muted);font-weight:600;text-align:left}
+  table.rt-cards td:not([data-label]){justify-content:flex-end}
+  table.rt-cards td:not([data-label])::before{content:none}
+  table.rt-cards td:empty{display:none}
+}
+
+/* 4. Dialog: tombol Simpan/Batal selalu terlihat di bawah */
+dialog form>.toolbar:last-child{position:sticky;bottom:-24px;z-index:2;margin:8px -24px -24px;padding:12px 24px;background:var(--surface,#fff);border-top:1px solid var(--line)}
+@media(max-width:640px){
+  dialog form>.toolbar:last-child{bottom:-16px;margin:8px -16px -16px;padding:12px 16px}
+}
+
+/* 5. Petunjuk nominal (Rp 1.250.000) di bawah kolom angka */
+.money-hint{font-size:12px;font-weight:600;color:var(--green)}
+.money-hint:empty{display:none}
+
+/* 6. Catatan di halaman login */
+.login-note{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
