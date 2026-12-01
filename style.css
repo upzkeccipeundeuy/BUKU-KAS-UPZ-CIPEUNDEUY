@@ -1696,3 +1696,15 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
   .sr-table tr:not(.sr-row){display:block}
   .sr-table td.sr-empty{display:block;padding:24px 8px!important}
 }
+
+/* FIX: Hilangkan garis/bingkai lembar surat hanya pada hasil cetak */
+@media print {
+  .surat-page .surat-paper,
+  .surat-paper {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  .surat-page .sr-stage,
+  .sr-stage { border: none !important; box-shadow: none !important; }
+}
