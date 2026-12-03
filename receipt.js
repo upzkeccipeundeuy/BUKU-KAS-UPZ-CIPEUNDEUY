@@ -73,8 +73,8 @@ async function printReceipt(record, button) {
     const doc=frame.contentDocument;
     doc.open();
     doc.write('<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title>'+
-      '<style>@page{size:A5 landscape;margin:0}html,body{margin:0;padding:0;background:#fff}'+
-      'img{display:block;width:210mm;height:148mm;object-fit:contain}</style></head><body><img alt="Kwitansi"></body></html>');
+      '<style>@page{size:A5 landscape;margin:0}html,body{margin:0;padding:0;background:#fff;width:210mm;height:147mm;overflow:hidden}'+
+      'img{display:block;width:210mm;height:147mm;object-fit:contain}</style></head><body><img alt="Kwitansi"></body></html>');
     doc.close();
     const img=doc.querySelector('img');
     await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));img.src=href;});
@@ -152,7 +152,7 @@ async function buildReceipt(record, institution, asImage) {
     ['Cipeundeuy, '+date,incoming?'Yang Menyerahkan':'Yang Menerima',party==='—'?'':party]
   ].map(([top,role,person])=>({top,role,name:lines(person||'',270,'bold 18px Arial')}));
   const signatureHeight=150+Math.max(...signatures.map(s=>s.name.length))*22;
-  const height=Math.max(700,detailsEnd+signatureHeight+14);
+  const height=Math.max(705,detailsEnd+signatureHeight+14);
   canvas.width=width*2;
   canvas.height=height*2;
   ctx.scale(2,2);
