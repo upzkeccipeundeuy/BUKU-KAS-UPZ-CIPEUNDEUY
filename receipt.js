@@ -51,7 +51,44 @@ async function downloadReceipt(record, button) {
   } finally {button.disabled=false;}
 }
 
-async function buildReceipt(record, institution) {
+async function printReceipt(record, button) {
+  const preview = simulated;
+  const login = session;
+  button.disabled=true;
+  try {
+    let institution = preview ? demoProfile : defaultProfile;
+    if(!preview) {
+      const result=await api(profileEndpoint).catch(()=>[]);
+      institution=result?.[0] || defaultProfile;
+    }
+    if(!admin() || simulated!==preview || session!==login) return;
+    const image=await buildReceipt(record,institution,true);
+    if(!admin() || simulated!==preview || session!==login) return;
+    const href=URL.createObjectURL(image);
+    const title='Kwitansi-'+String(record.no_kwitansi||record.id).replace(/[^a-z0-9.-]+/gi,'-');
+    const frame=document.createElement('iframe');
+    frame.setAttribute('aria-hidden','true');
+    frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.append(frame);
+    const doc=frame.contentDocument;
+    doc.open();
+    doc.write('<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title>'+
+      '<style>@page{size:A5 landscape;margin:0}html,body{margin:0;padding:0;background:#fff}'+
+      'img{display:block;width:210mm;height:148mm;object-fit:contain}</style></head><body><img alt="Kwitansi"></body></html>');
+    doc.close();
+    const img=doc.querySelector('img');
+    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));img.src=href;});
+    const cleanup=()=>{frame.remove();URL.revokeObjectURL(href);};
+    frame.contentWindow.addEventListener('afterprint',cleanup);
+    setTimeout(cleanup,120000);
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+  } catch(error) {
+    alert('Kwitansi gagal dicetak. '+error.message);
+  } finally {button.disabled=false;}
+}
+
+async function buildReceipt(record, institution, asImage) {
   const info=institution.identitas;
   const incoming=Number(record.debet)>0;
   const value=receiptMoney(incoming?record.debet:record.kredit);
@@ -168,6 +205,7 @@ async function buildReceipt(record, institution) {
   });
   const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.94));
   if(!jpeg) throw Error('Gambar kwitansi tidak dapat dibuat.');
+  if(asImage) return jpeg;
   return receiptPdf(new Uint8Array(await jpeg.arrayBuffer()),canvas.width,canvas.height);
 }
 

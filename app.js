@@ -289,7 +289,7 @@ function ledger(list, actions, numbered=false) {
     (actions?amt(r.kredit,'out').replace('<td','<td'+lab(i++)):'<td class="money">'+money(r.kredit)+'</td>')+
     '<td class="money"'+(actions?lab(i++):'')+'>'+money(r.saldo)+'</td>'+
     (actions?'<td class="receipt-actions"><button class="secondary" data-edit="'+esc(r.id)+'">Edit</button> '+
-      '<button class="secondary" data-receipt="'+esc(r.id)+'">Unduh Kwitansi PDF</button>'+
+      '<button class="secondary" data-receipt="'+esc(r.id)+'">Cetak Kwitansi</button>'+
       (screen==='Pemasukan'||screen==='Pengeluaran'?' <button class="danger" data-delete="'+esc(r.id)+'">Hapus</button>':'')+'</td>':'')+'</tr>';
   }).join(''),actions?'ledger-table':'');
 }
@@ -1027,7 +1027,7 @@ $('page').addEventListener('click',event=>{
   if(!record) return;
   if(button.dataset.edit) edit(record);
   else if(button.dataset.delete) deleteTransaction(record,button);
-  else downloadReceipt(record,button);
+  else printReceipt(record,button);
 });
 
 $('page').addEventListener('click',event=>{
