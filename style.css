@@ -1708,3 +1708,24 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
   .surat-page .sr-stage,
   .sr-stage { border: none !important; box-shadow: none !important; }
 }
+
+/* FIX: Hilangkan garis tepi pembungkus (.panel) pada hasil cetak surat */
+@media print {
+  .surat-page .panel,
+  .surat-page section.panel {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .surat-page .sr-grid,
+  .surat-page .sr-stage,
+  .surat-page .surat-paper {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+  }
+}
