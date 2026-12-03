@@ -25,6 +25,13 @@ function receiptMoney(value) {
   };
 }
 
+function receiptFileName(record) {
+  const jenis=Number(record.debet)>0?'Pemasukan':'Pengeluaran';
+  return ['Kwitansi '+jenis,record.kriteria,record.no_kwitansi||record.id]
+    .map(t=>String(t==null?'':t).replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim())
+    .filter(Boolean).join(' - ');
+}
+
 async function downloadReceipt(record, button) {
   const preview = simulated;
   const login = session;
@@ -41,7 +48,7 @@ async function downloadReceipt(record, button) {
     const href=URL.createObjectURL(pdf);
     const link=document.createElement('a');
     link.href=href;
-    link.download='Kwitansi-'+String(record.no_kwitansi||record.id).replace(/[^a-z0-9.-]+/gi,'-')+'.pdf';
+    link.download=receiptFileName(record)+'.pdf';
     document.body.append(link);
     link.click();
     link.remove();
@@ -65,7 +72,7 @@ async function printReceipt(record, button) {
     const image=await buildReceipt(record,institution,true);
     if(!admin() || simulated!==preview || session!==login) return;
     const href=URL.createObjectURL(image);
-    const title='Kwitansi-'+String(record.no_kwitansi||record.id).replace(/[^a-z0-9.-]+/gi,'-');
+    const title=receiptFileName(record);
     const frame=document.createElement('iframe');
     frame.setAttribute('aria-hidden','true');
     frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
@@ -78,7 +85,9 @@ async function printReceipt(record, button) {
     doc.close();
     const img=doc.querySelector('img');
     await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));img.src=href;});
-    const cleanup=()=>{frame.remove();URL.revokeObjectURL(href);};
+    const oldTitle=document.title;
+    document.title=title;
+    const cleanup=()=>{document.title=oldTitle;frame.remove();URL.revokeObjectURL(href);};
     frame.contentWindow.addEventListener('afterprint',cleanup);
     setTimeout(cleanup,120000);
     frame.contentWindow.focus();
