@@ -163,3 +163,44 @@ dialog form>.toolbar:last-child{position:sticky;bottom:-24px;z-index:2;margin:8p
 }
 @media(min-width:901px){.sm-dim,.sm-sheet{display:none!important}}
 @media(prefers-reduced-motion:reduce){.sm-dim,.sm-sheet{animation:none!important;transition:none!important}}
+
+/* ==========================================================
+   8. DAFTAR SURAT (HP): tanpa kartu ringkasan, daftar jadi kartu rapi.
+   Hanya berlaku <= 900px. Desktop/laptop tidak berubah.
+   ========================================================== */
+@media(max-width:900px){
+  .surat-page .sr-cards{display:none!important}
+
+  /* Bingkai panel dilepas; judul, pencarian, dan filter tampil langsung di halaman */
+  .surat-page .sr-sum{padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+  .surat-page .sr-sum .toolbar{display:grid;gap:10px;margin:0 0 12px}
+  .surat-page .sr-sum .toolbar h2{display:flex;align-items:center;gap:8px;margin:0;font-size:16px;font-weight:750;color:#143627}
+  .surat-page .sr-filter{display:grid;gap:8px;width:100%}
+  .surat-page .sr-filter input{min-height:46px;padding:10px 12px 10px 40px;border-radius:14px;box-shadow:0 1px 2px #153b2b0a;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d9186' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4 4'/%3E%3C/svg%3E") no-repeat 13px center/18px}
+  .surat-page .sr-filter select{min-height:44px;border-radius:14px}
+
+  /* Daftar surat: satu kartu per surat */
+  .surat-page .sr-table tbody{gap:10px}
+  .surat-page .sr-table tr.sr-row{--c:var(--green);position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;gap:6px 10px;padding:13px 12px 12px 17px;overflow:hidden;background:#fff;
+    border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px #153b2b0a,0 6px 14px #153b2b0b;
+    transition:transform .12s,background .12s}
+  .surat-page .sr-table tr.sr-row:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4.5px;background:var(--c)}
+  .surat-page .sr-table tr.sr-row:active{transform:scale(.985);background:#f6fbf8}
+  .surat-page .sr-table tr.sr-row:has(.t-und){--c:#1d4f9c}
+  .surat-page .sr-table tr.sr-row:has(.t-per){--c:#8a5a00}
+  .surat-page .sr-table tr.sr-row:has(.t-pem){--c:#5b3a9e}
+  .surat-page .sr-table tr.sr-row:has(.t-ket){--c:#0c6b66}
+  .surat-page .sr-table tr.sr-row:has(.t-tug){--c:#176b4a}
+  .surat-page .sr-table tr.sr-row:has(.t-ba){--c:#a2334a}
+
+  .surat-page .sr-table tr.sr-row td.jn{grid-column:1;grid-row:1;justify-self:start}
+  .surat-page .sr-table tr.sr-row td.tg{grid-column:2;grid-row:1;justify-self:end;font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .surat-page .sr-table tr.sr-row td.ph{grid-column:1/-1;grid-row:2;font-size:14.5px;font-weight:650;line-height:1.4;color:#143627;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .surat-page .sr-table tr.sr-row td.no{grid-column:1;grid-row:3;font-size:11.5px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+  .surat-page .sr-table tr.sr-row td.ar{grid-column:2;grid-row:3;display:grid;place-items:center;width:24px;height:24px;
+    border-radius:50%;background:var(--mint);color:var(--green);font-size:0;transform:none}
+  .surat-page .sr-table tr.sr-row td.ar:after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);margin-left:-2px}
+}
