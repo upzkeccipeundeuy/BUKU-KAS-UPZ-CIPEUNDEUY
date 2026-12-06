@@ -9,24 +9,30 @@
 header.app-header{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
   position:sticky;top:0;z-index:40;height:var(--hd-h);padding:0 28px;
-  background:linear-gradient(105deg,#0f3a2a,#1a5a43);color:#fff;
-  border-bottom:0;backdrop-filter:none;box-shadow:0 4px 18px rgba(10,36,26,.18)
+  background:linear-gradient(105deg,#0d3426 0%,#14513b 60%,#1a5a43 100%);color:#fff;
+  border-bottom:0;backdrop-filter:none;
+  /* garis emas tipis di tepi bawah = penanda lembaga resmi */
+  box-shadow:inset 0 -3px 0 #c9a65b,0 4px 18px rgba(10,36,26,.18)
 }
 .hd-brand{display:flex;align-items:center;gap:14px;min-width:0}
-.hd-logo{flex:none;width:46px;height:46px;padding:4px;object-fit:contain;border-radius:12px;background:#fff}
-.hd-fallback{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#d5f0c0;color:#193527}
+.hd-logo{flex:none;width:48px;height:48px;padding:5px;object-fit:contain;border-radius:12px;background:#fff;
+  box-shadow:0 0 0 2px rgba(201,166,91,.55),0 4px 10px rgba(0,0,0,.18)}
+.hd-fallback{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#d5f0c0;color:#193527;
+  box-shadow:0 0 0 2px rgba(201,166,91,.55)}
 .hd-logo[hidden],.hd-fallback[hidden]{display:none}
-.hd-id{display:grid;gap:2px;min-width:0;line-height:1.25}
+.hd-id{display:grid;gap:3px;min-width:0;line-height:1.2;padding-left:14px;border-left:1px solid rgba(255,255,255,.22)}
 .hd-id strong{font-size:17px;font-weight:750;letter-spacing:-.01em}
 .hd-id strong span{display:block}
-.hd-id .hd-l1{font-size:17px;letter-spacing:.02em}
-.hd-id .hd-l2{font-size:13px;font-weight:600;color:#e2f2ea;letter-spacing:0}
+.hd-id .hd-l1{font-size:16px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.hd-id .hd-l2{font-size:12.5px;font-weight:500;color:#cfe6da;letter-spacing:.01em}
 #hdContact{font-size:12.5px;color:#c3e3d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hdContact:empty{display:none}
 .hd-actions{flex:none;display:flex;align-items:center;gap:10px}
 .app-header .pill{background:#ffffff1f;color:#fff;border:1px solid #ffffff2e}
-.hd-auth{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:#fff;color:#123c2d;font-weight:700;box-shadow:none}
-.hd-auth:hover{filter:none;background:#e8f5ee}
+/* Tombol Login/Keluar: gaya "ghost" agar tidak mendominasi header */
+.hd-auth{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;background:rgba(255,255,255,.1);
+  color:#fff;font-weight:650;border:1px solid rgba(255,255,255,.38);box-shadow:none;transition:background .15s,border-color .15s,color .15s}
+.hd-auth:hover{filter:none;transform:none;background:#fff;border-color:#fff;color:#123c2d}
 .hd-auth:focus-visible{outline:3px solid #d6b66f;outline-offset:2px}
 
 /* Menu Login dipindah ke header */
@@ -60,11 +66,14 @@ header.app-header{
 
 /* 3. HP: header ringkas, menu bawah tanpa Login */
 @media(max-width:900px){
-  header.app-header{position:sticky;top:0;height:auto;min-height:60px;gap:10px;box-shadow:none;
-    padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px}
-  .hd-logo,.hd-fallback{width:38px;height:38px;border-radius:10px}
+  header.app-header{position:sticky;top:0;height:auto;min-height:56px;gap:10px;
+    box-shadow:inset 0 -2.5px 0 #c9a65b;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 14px 10px}
+  .hd-logo,.hd-fallback{width:40px;height:40px;border-radius:10px;padding:4px}
+  .hd-brand{gap:11px}
+  .hd-id{padding-left:11px;gap:2px}
   .hd-id strong{font-size:15px}
-  .hd-id .hd-l1{font-size:14px}
+  .hd-id .hd-l1{font-size:13px;letter-spacing:.05em}
   .hd-id .hd-l2{font-size:11.5px}
   #hdContact{font-size:12px}
   aside#sidebar nav button .nav-label{font-size:10.5px;letter-spacing:-.01em}
@@ -75,12 +84,12 @@ header.app-header{
   /* Alamat dan kontak disembunyikan di HP. Untuk satu baris terpotong, ganti
      "display:none" dengan "max-width:58vw". */
   #hdContact{display:none}
-  .hd-auth{padding:8px 13px}
+  .hd-auth{padding:7px 12px;font-size:13.5px;gap:6px}
+  .hd-auth svg{width:16px;height:16px}
 }
 @media(max-width:480px){
   .app-header .pill{display:none}
-  .hd-id strong{font-size:14px}
-  .hd-id .hd-l1{font-size:12.5px}
+  .hd-id .hd-l1{font-size:12px}
   .hd-id .hd-l2{font-size:10.5px}
 }
 
@@ -243,22 +252,49 @@ dialog form>.toolbar:last-child{position:sticky;bottom:-24px;z-index:2;margin:8p
    ========================================================== */
 .gr-banner{display:none}
 @media(max-width:900px){
-  .gr-banner{display:block;position:relative;overflow:hidden;margin:0 0 14px;padding:16px 16px 14px;border-radius:20px;color:#fff;
-    background:linear-gradient(135deg,#0f3a2a,#1b6045 68%,#2b7551);box-shadow:0 10px 24px rgba(16,56,42,.18);animation:grRise .4s both}
-  .gr-banner:before{content:"";position:absolute;right:-30px;top:-44px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.07)}
-  .gr-banner:after{content:"";position:absolute;right:26px;bottom:-52px;width:96px;height:96px;border-radius:50%;background:rgba(213,181,110,.12)}
+  .gr-banner{display:block;position:relative;overflow:hidden;margin:0 0 8px;padding:12px 14px 11px;border-radius:16px;color:#fff;
+    background:linear-gradient(135deg,#0f3a2a,#1b6045 68%,#2b7551);box-shadow:0 6px 16px rgba(16,56,42,.16);animation:grRise .4s both}
+  .gr-banner:before{content:"";position:absolute;right:-30px;top:-44px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07)}
+  .gr-banner:after{content:"";position:absolute;right:26px;bottom:-52px;width:80px;height:80px;border-radius:50%;background:rgba(213,181,110,.12)}
   .gr-banner>*{position:relative;z-index:1}
-  .gr-sal{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--gold)}
-  .gr-time{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:600;color:#d9e9df}
-  .gr-time svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-  .gr-title{margin:6px 0 8px;font-size:19px;font-weight:800;letter-spacing:-.025em;line-height:1.25;color:#fff}
-  .gr-text{margin:0 0 10px;font-size:12.5px;line-height:1.55;color:#d9e9df}
-  .gr-tag{margin:0 0 12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:700;letter-spacing:.02em;line-height:1.5;color:var(--gold)}
+  .gr-sal{margin:0 0 3px;font-size:11px;font-weight:600;line-height:1.35;color:var(--gold)}
+  .gr-time{display:flex;align-items:center;gap:6px;margin:0;font-size:12px;font-weight:600;line-height:1.3;color:#d9e9df}
+  .gr-time svg{flex:none;width:15px;height:15px;fill:none;stroke:var(--gold);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .gr-title{margin:4px 0 4px;font-size:16.5px;font-weight:800;letter-spacing:-.02em;line-height:1.22;color:#fff}
+  .gr-text{margin:0 0 7px;font-size:11.5px;line-height:1.45;color:#d9e9df}
+  .gr-tag{margin:0 0 8px;padding-top:7px;border-top:1px solid rgba(255,255,255,.18);font-size:11px;font-weight:700;letter-spacing:.015em;line-height:1.4;color:var(--gold)}
   .gr-meta{display:flex;flex-wrap:wrap;gap:6px}
-  .gr-meta span{padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:11px;font-weight:600}
+  .gr-meta span{padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:10.5px;font-weight:600}
   /* Judul "Ringkasan / Dashboard" dan teks pembaruan digantikan banner */
   .gr-banner+.db-head>div:first-child{display:none}
   .gr-banner+.db-head .db-updated{display:none}
   @keyframes grRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 }
 @media(prefers-reduced-motion:reduce){.gr-banner{animation:none!important}}
+
+/* ==========================================================
+   10. DASHBOARD HP (<= 640px): kartu ringkasan ringkas, 2 kolom x 2 baris,
+   supaya sapaan + tahun + 4 kartu muat dalam satu layar. Tablet/desktop tidak berubah.
+   Ikon kartu disembunyikan; warna dibedakan lewat garis di sisi kiri.
+   ========================================================== */
+@media(max-width:640px){
+  .db{gap:10px}
+  .db-head{padding:0;gap:0}
+  .db-tools{width:100%;gap:8px}
+  .db-year{gap:8px;font-size:12.5px}
+  .db-year select{padding:5px 28px 5px 10px;font-size:14px;line-height:1.3;border-radius:9px;min-height:32px}
+
+  .db-kpis,.db-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  .db-kpi,.db-kpi{position:relative;display:block;flex-direction:initial;overflow:hidden;
+    padding:9px 10px 9px 14px;border-radius:13px;box-shadow:0 1px 2px #153b2b0a,0 4px 10px #153b2b08}
+  .db-kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--db-in)}
+  .db-kpi.out:before{background:var(--db-out)}
+  .db-kpi.net:before{background:#35608f}
+  .db-kpi.rate:before{background:#6c55a3}
+  .db-kpi-ico{display:none}
+  .db-kpi-body{display:block}
+  .db-kpi-label{display:block;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .db-kpi-val{display:block;margin:1px 0 2px;font-size:clamp(13px,9.5cqw,19px);line-height:1.2}
+  .db-kpi small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px;line-height:1.35}
+  .db-meter{height:4px;margin-top:6px}
+}
