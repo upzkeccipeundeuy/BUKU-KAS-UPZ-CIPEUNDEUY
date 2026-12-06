@@ -300,30 +300,56 @@ dialog form>.toolbar:last-child{position:sticky;bottom:-24px;z-index:2;margin:8p
 }
 
 /* ==========================================================
-   11. HEADER PROFESIONAL (revisi): hierarki teks, logo, Login, garis emas
+   11. HEADER + SAPAAN BERGAYA MASJID (referensi desain)
+   Ilustrasi masjid berupa SVG di dalam CSS (tanpa file gambar tambahan).
    ========================================================== */
-header.app-header{background:linear-gradient(105deg,#0a2d21 0%,#0f4430 60%,#145139 100%);
-  box-shadow:inset 0 -2px 0 transparent,0 4px 18px rgba(10,36,26,.18);position:sticky}
-header.app-header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
-  background:linear-gradient(90deg,#c9a65b,rgba(201,166,91,.25))}
-.hd-logo,.hd-fallback{box-shadow:0 2px 8px rgba(0,0,0,.22)}
-.hd-logo{padding:3px}
-.hd-id{border-left:0;padding-left:0;gap:1px}
-.hd-id .hd-l1{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d9bd7e}
-.hd-id .hd-l2{font-size:17px;font-weight:800;letter-spacing:-.01em;color:#fff;line-height:1.2}
-.hd-id .hd-l3{display:block;font-size:11.5px;font-weight:500;color:#b9d8c8}
-.hd-auth{border-color:rgba(255,255,255,.26);min-height:36px}
+:root{--hd-h:80px;--mosque:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 220 130%22 opacity=%221%22%3E%3Cg fill=%22%23f4f1e6%22 stroke=%22%23b9b49b%22 stroke-width=%221%22%3E%3Crect x=%2214%22 y=%2230%22 width=%2214%22 height=%2292%22/%3E%3Crect x=%22192%22 y=%2230%22 width=%2214%22 height=%2292%22/%3E%3Crect x=%2246%22 y=%2258%22 width=%2210%22 height=%2264%22/%3E%3Crect x=%22164%22 y=%2258%22 width=%2210%22 height=%2264%22/%3E%3Crect x=%2230%22 y=%2292%22 width=%22160%22 height=%2230%22/%3E%3C/g%3E%3Cg fill=%22%231f8a5a%22%3E%3Cpath d=%22M10 30h22l-11-22z%22/%3E%3Cpath d=%22M188 30h22l-11-22z%22/%3E%3Cpath d=%22M43 58h16l-8-16z%22/%3E%3Cpath d=%22M161 58h16l-8-16z%22/%3E%3Cpath d=%22M78 92a32 32 0 0 1 64 0z%22/%3E%3Cpath d=%22M36 92a14 14 0 0 1 28 0z%22/%3E%3Cpath d=%22M156 92a14 14 0 0 1 28 0z%22/%3E%3C/g%3E%3Cg fill=%22%23f4f1e6%22 stroke=%22%23b9b49b%22 stroke-width=%221%22%3E%3Crect x=%2282%22 y=%2278%22 width=%2256%22 height=%2244%22/%3E%3C/g%3E%3Cg fill=%22%23f4f1e6%22 stroke=%22%23b9b49b%22 stroke-width=%221%22%3E%3Crect x=%2268%22 y=%2292%22 width=%2284%22 height=%2230%22/%3E%3C/g%3E%3Cpath d=%22M82 92a28 28 0 0 1 56 0z%22 fill=%22%231f8a5a%22/%3E%3Cg fill=%22%23d9a73a%22%3E%3Crect x=%22109%22 y=%2250%22 width=%222%22 height=%2212%22/%3E%3Ccircle cx=%22110%22 cy=%2248%22 r=%223%22/%3E%3Crect x=%2220.2%22 y=%222%22 width=%221.6%22 height=%227%22/%3E%3Crect x=%22198.2%22 y=%222%22 width=%221.6%22 height=%227%22/%3E%3C/g%3E%3Cg fill=%22%232a7a58%22%3E%3Cpath d=%22M96 122v-14a14 14 0 0 1 28 0v14z%22 opacity=%22.55%22/%3E%3Crect x=%2238%22 y=%22100%22 width=%226%22 height=%2222%22 opacity=%22.35%22/%3E%3Crect x=%22176%22 y=%22100%22 width=%226%22 height=%2222%22 opacity=%22.35%22/%3E%3C/g%3E%3C/svg%3E");--mosque-mono:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 220 130%22 opacity=%220.16%22%3E%3Cg fill=%22%23fff%22 stroke=%22%23fff%22 stroke-width=%221%22%3E%3Crect x=%2214%22 y=%2230%22 width=%2214%22 height=%2292%22/%3E%3Crect x=%22192%22 y=%2230%22 width=%2214%22 height=%2292%22/%3E%3Crect x=%2246%22 y=%2258%22 width=%2210%22 height=%2264%22/%3E%3Crect x=%22164%22 y=%2258%22 width=%2210%22 height=%2264%22/%3E%3Crect x=%2230%22 y=%2292%22 width=%22160%22 height=%2230%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22%3E%3Cpath d=%22M10 30h22l-11-22z%22/%3E%3Cpath d=%22M188 30h22l-11-22z%22/%3E%3Cpath d=%22M43 58h16l-8-16z%22/%3E%3Cpath d=%22M161 58h16l-8-16z%22/%3E%3Cpath d=%22M78 92a32 32 0 0 1 64 0z%22/%3E%3Cpath d=%22M36 92a14 14 0 0 1 28 0z%22/%3E%3Cpath d=%22M156 92a14 14 0 0 1 28 0z%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22 stroke=%22%23fff%22 stroke-width=%221%22%3E%3Crect x=%2282%22 y=%2278%22 width=%2256%22 height=%2244%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22 stroke=%22%23fff%22 stroke-width=%221%22%3E%3Crect x=%2268%22 y=%2292%22 width=%2284%22 height=%2230%22/%3E%3C/g%3E%3Cpath d=%22M82 92a28 28 0 0 1 56 0z%22 fill=%22%23fff%22/%3E%3Cg fill=%22%23fff%22%3E%3Crect x=%22109%22 y=%2250%22 width=%222%22 height=%2212%22/%3E%3Ccircle cx=%22110%22 cy=%2248%22 r=%223%22/%3E%3Crect x=%2220.2%22 y=%222%22 width=%221.6%22 height=%227%22/%3E%3Crect x=%22198.2%22 y=%222%22 width=%221.6%22 height=%227%22/%3E%3C/g%3E%3Cg fill=%22%23fff%22%3E%3Cpath d=%22M96 122v-14a14 14 0 0 1 28 0v14z%22 opacity=%22.55%22/%3E%3Crect x=%2238%22 y=%22100%22 width=%226%22 height=%2222%22 opacity=%22.35%22/%3E%3Crect x=%22176%22 y=%22100%22 width=%226%22 height=%2222%22 opacity=%22.35%22/%3E%3C/g%3E%3C/svg%3E")}
+
+/* Header: hijau cerah, siluet masjid di kanan, lengkung emas di bawah */
+header.app-header{background:
+    var(--mosque-mono) right 118px bottom 6px/120px auto no-repeat,
+    linear-gradient(105deg,#0e5a37 0%,#13703f 55%,#1a8247 100%);
+  border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(10,60,36,.22);overflow:hidden}
+header.app-header:after{content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:8px;
+  background:linear-gradient(90deg,transparent 0,#c9a65b 55%,#e2c277 100%);
+  border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.95;pointer-events:none}
+.hd-brand{position:relative;z-index:1}
+.hd-actions{position:relative;z-index:1}
+.hd-logo,.hd-fallback{width:52px;height:52px;border-radius:13px;padding:5px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.hd-id{padding-left:13px;border-left:1px solid rgba(255,255,255,.45);gap:1px}
+.hd-id .hd-l1{font-size:14.5px;font-weight:800;letter-spacing:.015em;text-transform:none;color:#fff}
+.hd-id .hd-l2{font-size:14.5px;font-weight:700;letter-spacing:0;color:#fff}
+.hd-id .hd-l3{display:block;font-size:13px;font-style:italic;font-weight:500;color:#dff0e6}
+.hd-auth{background:rgba(6,50,30,.38);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:8px 16px;min-height:38px}
+.hd-auth:hover{background:#fff;color:#0e5a37;border-color:#fff}
+
+/* Kotak sapaan (HP): kartu terang + masjid + pita slogan hijau */
 @media(max-width:900px){
-  header.app-header{min-height:60px;box-shadow:none;padding-bottom:9px}
-  .hd-logo,.hd-fallback{width:44px;height:44px}
-  .hd-id .hd-l1{font-size:9.5px;letter-spacing:.1em}
-  .hd-id .hd-l2{font-size:15.5px}
-  .hd-id .hd-l3{font-size:11px}
-  .gr-banner{margin-top:6px}
+  header.app-header{position:sticky;min-height:70px;padding:calc(9px + env(safe-area-inset-top,0px)) 14px 13px;
+    background-size:104px auto,auto;background-position:right 108px bottom 6px,0 0}
+  .hd-logo,.hd-fallback{width:48px;height:48px}
+  .hd-id .hd-l1{font-size:13px}
+  .hd-id .hd-l2{font-size:13.5px}
+  .hd-id .hd-l3{font-size:12px}
   .layout{padding-top:14px}
-}
-@media(max-width:480px){
-  .hd-id .hd-l1{font-size:9px}
-  .hd-id .hd-l2{font-size:15px}
-  .hd-id .hd-l3{font-size:10.5px}
+
+  .gr-banner{margin:0 0 8px;padding:12px 14px 0;color:#0f3a2a;border:1px solid #cfe5d8;border-radius:18px;
+    background:linear-gradient(180deg,#fff 0%,#f3faf5 55%,#e6f4ec 100%);box-shadow:0 6px 16px rgba(16,56,42,.1)}
+  .gr-banner:before{content:"";position:absolute;inset:0 0 auto auto;width:58%;height:104px;border-radius:0;
+    background:var(--mosque) right 8px top 12px/auto 90px no-repeat;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 50%);mask-image:linear-gradient(90deg,transparent 0,#000 50%);opacity:.9}
+  .gr-banner:after{display:none}
+  .gr-sal{margin:0 0 2px;font-size:12.5px;font-weight:600;font-style:italic;color:#1b7a4a}
+  .gr-time{margin:0;font-size:11.5px;font-weight:600;color:#4b6b5c}
+  .gr-time svg{stroke:#c08a1c;width:14px;height:14px}
+  .gr-title{margin:5px 0 6px;font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.2;color:#0f2f22;max-width:66%}
+  .gr-title span{display:block;color:#1b7a4a}
+  .gr-text{margin:0 0 9px;font-size:11.5px;line-height:1.45;color:#27463a}
+  .gr-tag{display:flex;align-items:center;gap:8px;margin:0;padding:7px 12px;border:0;border-radius:999px;
+    background:linear-gradient(90deg,#115c37,#1a8247);color:#fff;font-size:11px;font-style:italic;font-weight:650;letter-spacing:0}
+  .gr-tag svg{flex:none;width:17px;height:17px;fill:#fff;stroke:none}
+  .gr-meta{margin:10px -14px 0;padding:8px 14px;gap:0;background:rgba(27,122,74,.08);border-top:1px solid #d6e9de;flex-wrap:nowrap;justify-content:space-around}
+  .gr-meta span{display:inline-flex;align-items:center;gap:6px;padding:0 10px;border:0;border-radius:0;background:none;font-size:11px;font-weight:600;color:#1d3b30;white-space:nowrap}
+  .gr-meta span+span{border-left:1px solid #b9d3c5}
+  .gr-meta svg{flex:none;width:15px;height:15px;fill:none;stroke:#1b7a4a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 }

@@ -249,13 +249,16 @@
   const periode = h => h >= 4 && h <= 10 ? 'pagi' : h >= 11 && h <= 14 ? 'siang' : h >= 15 && h <= 17 ? 'sore' : 'malam';
   const peran = () => { try { return admin() ? 'Administrator' : 'Pengunjung'; } catch (e) { return 'Pengunjung'; } };
 
+  const IC_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg>';
+  const IC_CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></svg>';
+  const IC_CLK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.500V12l3 2"/></svg>';
   function build(p, role, tgl, year) {
-    return '<p class="gr-sal">Assalamu’alaikum warahmatullahi wabarakatuh</p>' +
+    return '<p class="gr-sal">Assalamu’alaikum Wr. Wb.</p>' +
       '<p class="gr-time"><svg viewBox="0 0 24 24" aria-hidden="true">' + IKON[p] + '</svg>' + NAMA[p] + ', ' + role + '</p>' +
-      '<h2 class="gr-title">Selamat Datang di Sistem Informasi UPZ Kecamatan Cipeundeuy</h2>' +
+      '<h2 class="gr-title"><span>Selamat Datang di</span>Sistem Informasi UPZ Kecamatan Cipeundeuy</h2>' +
       '<p class="gr-text">Bersama kita wujudkan pengelolaan zakat, infak, dan sedekah yang transparan, profesional, dan amanah demi kesejahteraan umat.</p>' +
-      '<p class="gr-tag">Melayani Umat, Menguatkan Kepedulian, Menebar Keberkahan</p>' +
-      '<div class="gr-meta"><span>' + tgl + '</span>' + (year ? '<span>Data Tahun ' + year + '</span>' : '') + '</div>';
+      '<p class="gr-tag">' + IC_HEART + '<span>Melayani Umat, Menguatkan Kepedulian, Menebar Keberkahan</span></p>' +
+      '<div class="gr-meta"><span>' + IC_CAL + tgl + '</span>' + (year ? '<span>' + IC_CLK + 'Data Tahun ' + year + '</span>' : '') + '</div>';
   }
 
   function sync() {
