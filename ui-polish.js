@@ -114,3 +114,118 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+/* ==========================================================
+   SUB MENU POP-UP (HP, layar <= 900px)
+   Ketuk UPZ DESA / UPZ KEC / Surat / BKU di bar bawah -> lembar
+   pilihan naik dari bawah. Desktop/laptop tidak terpengaruh.
+   Memakai menuLists(), esc(), svgIcon(), go() dari app.js.
+   ========================================================== */
+(function () {
+  'use strict';
+  const MQ = window.matchMedia('(max-width:900px)');
+  const PARENT = { upzkecParent: 'upzkec', suratParent: 'surat', udParent: 'ud', bkuParent: 'bku' };
+  let dim = null, sheet = null, current = '', opener = null;
+
+  const isCurrent = (page, key) => {
+    let s = ''; try { s = screen; } catch (e) {}
+    if (page === s) return true;
+    if (page === 'Form C2A' && s === 'Form C2B') return true;
+    if (key === 'bku' && page === 'BKU' && s === 'BKU') return true;
+    return false;
+  };
+
+  function close(restore) {
+    if (!sheet) return;
+    const d = dim, s = sheet;
+    dim = sheet = null; current = '';
+    document.removeEventListener('keydown', onKey);
+    document.body.classList.remove('sm-open');
+    if (opener) opener.setAttribute('aria-expanded', 'false');
+    s.classList.add('sm-out'); d.classList.add('sm-out');
+    setTimeout(() => { s.remove(); d.remove(); }, 180);
+    if (restore !== false && opener && document.contains(opener)) opener.focus({ preventScroll: true });
+  }
+  function onKey(e) { if (e.key === 'Escape') close(); }
+
+  function item(r, key, wide) {
+    const [page, label, desc, icon] = r;
+    const on = isCurrent(page, key);
+    return '<button type="button" class="sm-it' + (wide ? ' sm-wide' : '') + (on ? ' on' : '') + '" data-sm="' + esc(page) + '"' + (on ? ' aria-current="page"' : '') + '>' +
+      '<span class="sm-ic" aria-hidden="true">' + svgIcon(icon) + '</span>' +
+      '<span class="sm-tx"><b>' + esc(label) + '</b><small>' + esc(desc) + '</small></span>' +
+      '<span class="sm-ch" aria-hidden="true"></span></button>';
+  }
+
+  function open(key, btn) {
+    const m = menuLists()[key];
+    if (!m) return;
+    if (sheet) { const same = current === key; close(false); if (same) return; }
+    current = key; opener = btn;
+    btn.setAttribute('aria-expanded', 'true');
+    const bar = document.getElementById('sidebar');
+    const barH = bar ? Math.round(bar.getBoundingClientRect().height) : 64;
+
+    dim = document.createElement('div');
+    dim.className = 'sm-dim';
+    dim.addEventListener('click', () => close());
+
+    sheet = document.createElement('div');
+    sheet.className = 'sm-sheet' + (key === 'surat' ? ' sm-surat' : '');
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-label', 'Sub menu ' + m.title);
+    sheet.style.bottom = barH + 'px';
+    sheet.style.maxHeight = 'calc(100dvh - ' + (barH + 90) + 'px)';
+    const body = key === 'surat'
+      ? '<div class="sm-grid">' + m.items.map((r, i) => item(r, key, i === 0)).join('') + '</div>'
+      : '<div class="sm-list">' + m.items.map(r => item(r, key)).join('') + '</div>';
+    sheet.innerHTML = '<div class="sm-head"><span class="sm-grip" aria-hidden="true"></span><h3>' + esc(m.title) + '</h3><p>' + esc(m.desc) + '</p></div>' + body;
+    sheet.addEventListener('click', e => {
+      const b = e.target.closest('[data-sm]');
+      if (!b) return;
+      const page = b.dataset.sm;
+      close(false);
+      go(page);
+    });
+
+    /* geser ke bawah pada bagian judul untuk menutup */
+    let y0 = null, dy = 0;
+    const head = sheet.querySelector('.sm-head');
+    head.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; dy = 0; sheet.style.transition = 'none'; }, { passive: true });
+    head.addEventListener('touchmove', e => {
+      if (y0 === null) return;
+      dy = Math.max(0, e.touches[0].clientY - y0);
+      sheet.style.transform = 'translateY(' + dy + 'px)';
+    }, { passive: true });
+    head.addEventListener('touchend', () => {
+      if (y0 === null) return;
+      sheet.style.transition = ''; y0 = null;
+      if (dy > 70) close(); else sheet.style.transform = '';
+    });
+
+    document.body.appendChild(dim);
+    document.body.appendChild(sheet);
+    document.body.classList.add('sm-open');
+    document.addEventListener('keydown', onKey);
+    const first = sheet.querySelector('.sm-it.on') || sheet.querySelector('.sm-it');
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  /* Tangkap ketukan menu induk SEBELUM pengendali lama (yang membuka halaman daftar) */
+  function start() {
+    const nav = document.getElementById('nav');
+    if (!nav) return;
+    nav.addEventListener('click', e => {
+      if (!MQ.matches) return;
+      const p = e.target.closest('button.nav-parent');
+      if (!p || !PARENT[p.id]) return;
+      e.stopPropagation();
+      open(PARENT[p.id], p);
+    }, true);
+    const reset = () => { if (!MQ.matches || sheet) close(false); };
+    if (MQ.addEventListener) MQ.addEventListener('change', reset);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

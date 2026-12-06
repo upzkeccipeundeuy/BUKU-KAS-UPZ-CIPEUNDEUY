@@ -107,3 +107,59 @@ dialog form>.toolbar:last-child{position:sticky;bottom:-24px;z-index:2;margin:8p
 .money-hint{font-size:12px;font-weight:600;color:var(--green)}
 .money-hint:empty{display:none}
 .login-note{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
+
+/* ==========================================================
+   7. SUB MENU POP-UP (HP). Semua aturan hanya berlaku <= 900px.
+   Desktop/laptop tidak berubah.
+   ========================================================== */
+@media(max-width:900px){
+  .menu-back{display:none!important}
+  body.sm-open{overflow:hidden}
+  .sm-dim{position:fixed;inset:0;z-index:45;background:rgba(9,26,19,.5);animation:smFade .22s both}
+  .sm-sheet{position:fixed;left:0;right:0;z-index:48;overflow-y:auto;overscroll-behavior:contain;
+    background:#fff;border-radius:22px 22px 0 0;padding:0 14px 16px;color:var(--ink);
+    box-shadow:0 -14px 36px rgba(9,26,19,.28);animation:smUp .28s cubic-bezier(.2,.8,.2,1) both;
+    transition:transform .2s ease}
+  .sm-dim.sm-out{animation:smFadeOut .18s both}
+  .sm-sheet.sm-out{animation:smDown .18s ease both}
+  .sm-head{position:sticky;top:0;z-index:1;background:#fff;padding:8px 4px 10px;margin:0 -14px 4px;padding-inline:18px;touch-action:none}
+  .sm-grip{display:block;width:40px;height:4px;border-radius:9px;background:#cfdcd5;margin:0 auto 10px}
+  .sm-head h3{margin:0;font-size:18px;font-weight:750;letter-spacing:-.02em;color:#143627}
+  .sm-head p{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted)}
+  .sm-list{display:grid;gap:8px}
+  .sm-it{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:60px;padding:10px 12px;
+    text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:none;
+    font-weight:400;transition:transform .12s,background .12s}
+  .sm-it:hover{filter:none;transform:none;background:#fff}
+  .sm-it:active{transform:scale(.985);background:var(--mint)}
+  .sm-it:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .sm-it.on{border-color:#a9d3bb;background:var(--mint)}
+  .sm-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;
+    background:linear-gradient(145deg,#e8f5ee,#d3ebdd);border:1px solid #cfe5d8;color:var(--green)}
+  .sm-tx{flex:1;min-width:0}
+  .sm-tx b{display:block;font-size:15px;font-weight:700;color:#143627;letter-spacing:-.01em}
+  .sm-tx small{display:block;margin-top:1px;font-size:12px;line-height:1.35;color:var(--muted)}
+  .sm-ch{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--mint);color:var(--green)}
+  .sm-ch:after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);margin-left:-2px}
+  /* Surat: kartu utama + 2 kolom */
+  .sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sm-grid .sm-it{flex-direction:column;align-items:flex-start;gap:8px;min-height:100px;padding:12px}
+  .sm-grid .sm-it .sm-ch,.sm-grid .sm-it small{display:none}
+  .sm-grid .sm-it .sm-tx b{font-size:13.5px;line-height:1.25}
+  .sm-grid .sm-it:before{content:"";position:absolute;top:0;left:14px;width:24px;height:3px;border-radius:0 0 4px 4px;background:var(--gold)}
+  .sm-grid .sm-wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:13px;min-height:60px;
+    background:linear-gradient(135deg,#143e30,#1d6648);border:0;color:#fff}
+  .sm-grid .sm-wide:before{display:none}
+  .sm-grid .sm-wide:active{background:linear-gradient(135deg,#0f3a2a,#1a5a43)}
+  .sm-grid .sm-wide .sm-tx b{color:#fff;font-size:15px}
+  .sm-grid .sm-wide .sm-tx small{display:block;color:#cfe6d9}
+  .sm-grid .sm-wide .sm-ic{background:#ffffff1f;border-color:#ffffff30;color:#fff}
+  .sm-grid .sm-wide .sm-ch{display:grid;background:#ffffff1f;color:#fff}
+  .sm-grid .sm-it.on:not(.sm-wide){background:var(--mint);border-color:#a9d3bb}
+  @keyframes smFade{from{opacity:0}to{opacity:1}}
+  @keyframes smFadeOut{to{opacity:0}}
+  @keyframes smUp{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes smDown{to{transform:translateY(36px);opacity:0}}
+}
+@media(min-width:901px){.sm-dim,.sm-sheet{display:none!important}}
+@media(prefers-reduced-motion:reduce){.sm-dim,.sm-sheet{animation:none!important;transition:none!important}}
