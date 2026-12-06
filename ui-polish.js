@@ -49,6 +49,18 @@
           if (labels[i] && c.getAttribute('data-label') !== labels[i]) c.setAttribute('data-label', labels[i]);
         });
       }));
+      /* Baris total (tfoot): beri label per kolom dengan memperhitungkan colspan */
+      if (t.tFoot) [...t.tFoot.rows].forEach(r => {
+        r.classList.add('rt-total');
+        let col = 0, titled = false;
+        [...r.cells].forEach(c => {
+          const lab = labels[col];
+          col += c.colSpan || 1;
+          if (!c.textContent.trim()) return;
+          if (!titled) { titled = true; c.classList.add('rt-total-title'); return; }
+          if (lab && c.getAttribute('data-label') !== lab) c.setAttribute('data-label', lab);
+        });
+      });
     });
   }
 

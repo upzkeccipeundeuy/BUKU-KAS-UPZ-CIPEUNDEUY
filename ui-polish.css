@@ -106,6 +106,19 @@ header.app-header{
   table.rt-cards td:empty{display:none}
 }
 
+/* 4b. Baris JUMLAH (tfoot) pada kartu HP: kartu total hijau dengan label tiap angka */
+@media screen and (max-width:640px){
+  table.rt-cards tfoot{display:block}
+  table.rt-cards tr.rt-total{margin:4px 0 12px;padding:14px 16px;gap:7px;border:0;color:#fff;
+    background:linear-gradient(135deg,#0f3a2a,#1b6045);box-shadow:0 8px 20px rgba(16,56,42,.2)}
+  table.rt-cards tr.rt-total td{color:#fff;font-size:13px;font-weight:650;border:0;background:transparent!important;box-shadow:none}
+  table.rt-cards tr.rt-total td::before{color:#bfdccd;font-weight:500}
+  table.rt-cards tr.rt-total td.rt-total-title{justify-content:flex-start;text-align:left;margin-bottom:2px;padding-bottom:8px;
+    border-bottom:1px solid rgba(255,255,255,.22);font-size:12.5px;font-weight:800;letter-spacing:.08em;color:#e3c777}
+  table.rt-cards tr.rt-total td.ph-strong{margin-top:4px;padding-top:9px;border-top:1px solid rgba(255,255,255,.22);font-size:17px;font-weight:800;color:#fff}
+  table.rt-cards tr.rt-total td.ph-strong::before{font-size:13px;color:#e3c777;font-weight:700}
+}
+
 /* 5. Dialog: tombol Simpan/Batal selalu terlihat di bawah */
 dialog form>.toolbar:last-child{position:sticky;bottom:-24px;z-index:2;margin:8px -24px -24px;padding:12px 24px;background:var(--surface,#fff);border-top:1px solid var(--line)}
 @media(max-width:640px){
