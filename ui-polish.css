@@ -366,3 +366,88 @@ header.app-header:after{content:"";position:absolute;left:-10%;right:-10%;bottom
   .gr-meta span+span{border-left:1px solid #b9d3c5}
   .gr-meta svg{flex:none;width:15px;height:15px;fill:none;stroke:#1b7a4a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 }
+
+/* ==========================================================
+   12. DIAGRAM BATANG "Komposisi per Jenis Dana" (semua ukuran layar)
+   ========================================================== */
+.db-chart{margin-top:6px}
+.db-chart-plot{position:relative;display:flex;align-items:flex-end;gap:4px;height:230px;padding:18px 0 0;
+  background:repeating-linear-gradient(to top,#e6eee9 0,#e6eee9 1px,transparent 1px,transparent 25%);
+  border-bottom:1.5px solid #cfdcd5}
+.db-cg{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.db-cbars{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:3px;min-height:0}
+.db-cb{position:relative;width:min(34px,42%);min-height:0;border-radius:6px 6px 0 0;background:var(--db-in,#176b4a);transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.db-cb.out{background:var(--db-out,#b7832a)}
+.db-cb.zero{min-height:2px;height:2px!important;opacity:.35;border-radius:2px}
+.db-cb em{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:3px;font-style:normal;font-size:10px;font-weight:700;
+  color:#25423a;white-space:nowrap;letter-spacing:-.02em}
+.db-clabel{position:absolute;margin-top:0}
+.db-chart-plot .db-cg{position:relative}
+.db-clabel{position:static;display:block;margin:0;padding:8px 2px 0;transform:translateY(100%);height:0;overflow:visible;
+  font-size:11px;font-weight:600;line-height:1.25;text-align:center;color:#3b5a4e}
+.db-chart{padding-bottom:36px}
+.db-detail{margin-top:6px;border-top:1px dashed #d4e1d9;padding-top:10px}
+.db-detail summary{cursor:pointer;font-size:13px;font-weight:650;color:var(--green,#176b4a);list-style:none;display:flex;align-items:center;gap:6px}
+.db-detail summary::-webkit-details-marker{display:none}
+.db-detail summary:before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.db-detail[open] summary:before{transform:rotate(45deg)}
+.db-detail .db-comp-list{margin-top:12px}
+@media(max-width:640px){
+  .db-chart-plot{height:200px;gap:2px}
+  .db-cb{width:min(26px,44%)}
+  .db-cb em{font-size:8.5px;letter-spacing:-.03em}
+  .db-clabel{font-size:10px}
+}
+
+/* ==========================================================
+   13. HALAMAN PROFIL (HP <= 640px): identitas ringkas, kontak berupa daftar,
+   tabel pengurus jadi daftar kartu (tidak lagi terpotong di kanan).
+   ========================================================== */
+@media(max-width:640px){
+  .profile-layout{gap:12px}
+  .profile-layout h1{margin:2px 0 0;font-size:22px;letter-spacing:-.02em;color:#143627}
+  .profile-layout .panel{padding:16px 14px;border-radius:16px}
+  .profile-layout .toolbar{margin-bottom:10px}
+  .profile-layout .toolbar h2{font-size:16px;font-weight:750;color:#143627}
+
+  /* Identitas: logo kecil di kiri nama, isi lain selebar kartu */
+  .profile-layout .institution{grid-template-columns:64px minmax(0,1fr);gap:8px 14px;align-items:center}
+  .profile-layout .institution>div:not(.institution-photo){display:contents}
+  .profile-layout .institution-photo{width:64px;padding:6px;border-radius:14px}
+  .profile-layout .institution-photo span{font-size:26px;color:var(--green)}
+  .profile-layout .institution h3{font-size:17px;line-height:1.25;color:#143627;align-self:center}
+  .profile-layout .institution-description,
+  .profile-layout .institution-vm-grid,
+  .profile-layout .profile-facts,
+  .profile-layout .profile-actions{grid-column:1/-1}
+  .profile-layout .institution-description:empty{display:none}
+  .profile-layout .institution-description{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .profile-layout .institution-vm-grid{grid-template-columns:1fr;gap:10px;margin:6px 0 4px}
+
+  /* Kontak: satu kartu berisi daftar, bukan kotak terpisah */
+  .profile-layout .profile-facts{display:block;margin:4px 0 0;border:1px solid var(--line);border-radius:14px;background:#fbfdfb;overflow:hidden}
+  .profile-layout .profile-facts>div{padding:10px 14px;border:0;border-radius:0;background:none;border-bottom:1px solid var(--line)}
+  .profile-layout .profile-facts>div:last-child{border-bottom:0}
+  .profile-layout .profile-facts dt{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#6b8378}
+  .profile-layout .profile-facts dd{margin:2px 0 0;font-size:14px;font-weight:600;line-height:1.4;color:#173528}
+  .profile-layout .profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .profile-layout .profile-actions .btn-link{justify-content:center;text-align:center;padding:11px 8px;font-size:13.5px;border-radius:12px}
+  .profile-layout .profile-actions .btn-link:only-child{grid-column:1/-1}
+
+  /* Susunan pengurus: daftar kartu */
+  .profile-layout .officer-group{margin:0 0 14px}
+  .profile-layout .officer-group h3{margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#1b7a4a}
+  .profile-layout .officer-group .scroll{border:0;border-radius:0;overflow:visible;background:none}
+  .profile-layout .officer-group table{display:block;min-width:0;width:100%;white-space:normal;counter-reset:ofc}
+  .profile-layout .officer-group thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .profile-layout .officer-group tbody{display:grid;gap:8px}
+  .profile-layout .officer-group tr{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:12px;row-gap:1px;
+    padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px #153b2b08}
+  .profile-layout .officer-group td{display:block;padding:0;border:0;text-align:left;overflow-wrap:anywhere}
+  .profile-layout .officer-group td:nth-child(1){grid-row:1/span 3;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
+    background:var(--mint);color:var(--green);font-size:13px;font-weight:800}
+  .profile-layout .officer-group td:nth-child(2){grid-column:2;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .profile-layout .officer-group td:nth-child(3){grid-column:2;font-size:15px;font-weight:700;color:#143627}
+  .profile-layout .officer-group td:nth-child(4){grid-column:2;font-size:12px;color:var(--muted)}
+  .profile-layout .legal-line{font-size:12px}
+}
