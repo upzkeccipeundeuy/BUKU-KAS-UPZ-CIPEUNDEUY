@@ -204,3 +204,36 @@ dialog form>.toolbar:last-child{position:sticky;bottom:-24px;z-index:2;margin:8p
     border-radius:50%;background:var(--mint);color:var(--green);font-size:0;transform:none}
   .surat-page .sr-table tr.sr-row td.ar:after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);margin-left:-2px}
 }
+
+/* 8b. Daftar Surat (HP): perbaikan teks — hilangkan label ganda, rata kiri, lebar penuh */
+@media(max-width:900px){
+  /* Kalimat pengantar menyebut "kartu" yang sudah disembunyikan */
+  .surat-page:has(.sr-sum) .no-print>.muted{display:none}
+  .surat-page:has(.sr-sum) .no-print>h1{margin-bottom:16px}
+
+  /* Judul + pencarian + filter selebar layar */
+  .surat-page .sr-sum .toolbar{grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch}
+  .surat-page .sr-sum .toolbar h2{width:100%}
+  .surat-page .sr-filter,.surat-page .sr-filter input,.surat-page .sr-filter select{width:100%;max-width:100%}
+
+  /* Matikan label "Jenis/Tanggal/Perihal/Nomor" bawaan tampilan kartu tabel */
+  .surat-page .sr-table.rt-cards tr.sr-row td{display:block;text-align:left;justify-content:flex-start}
+  .surat-page .sr-table.rt-cards tr.sr-row td::before{content:none;display:none}
+  .surat-page .sr-table.rt-cards tr.sr-row td.tg{text-align:right}
+  .surat-page .sr-table.rt-cards tr.sr-row td.ph{display:-webkit-box;text-align:left}
+  .surat-page .sr-table.rt-cards tr.sr-row td.ar{display:grid}
+  .surat-page .sr-table.rt-cards tr.sr-row td.ar::before{content:none}
+}
+
+/* 8c. Panah bulat pada kartu surat: rata kanan dan tepat di tengah lingkaran */
+@media(max-width:900px){
+  .surat-page .sr-table tr.sr-row td.ar{justify-self:end;align-self:center;box-sizing:border-box;width:26px;height:26px;min-width:0;padding:0;line-height:0;overflow:hidden}
+  .surat-page .sr-table tr.sr-row td.ar::after{display:block;flex:none;margin:0 0 0 -2px;justify-self:center;align-self:center}
+}
+
+/* 8d. Panah: diletakkan absolut di tengah lingkaran (teks › bawaan ikut membuat baris grid) */
+@media(max-width:900px){
+  .surat-page .sr-table tr.sr-row td.ar{position:relative;display:block}
+  .surat-page .sr-table tr.sr-row td.ar::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:0;
+    border-right:2px solid currentColor;border-top:2px solid currentColor;transform:translate(-65%,-50%) rotate(45deg)}
+}
