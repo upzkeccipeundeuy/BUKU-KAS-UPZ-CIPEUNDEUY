@@ -255,7 +255,7 @@
   function build(p, role, tgl, year) {
     return '<p class="gr-sal">Assalamu’alaikum Wr. Wb.</p>' +
       '<p class="gr-time"><svg viewBox="0 0 24 24" aria-hidden="true">' + IKON[p] + '</svg>' + NAMA[p] + ', ' + role + '</p>' +
-      '<h2 class="gr-title"><span>Selamat Datang di</span>Sistem Informasi UPZ Kecamatan Cipeundeuy</h2>' +
+      '<h2 class="gr-title"><span>Selamat Datang di Sistem Informasi UPZ</span>Kecamatan Cipeundeuy</h2>' +
       '<p class="gr-text">Bersama kita wujudkan pengelolaan zakat, infak, dan sedekah yang transparan, profesional, dan amanah demi kesejahteraan umat.</p>' +
       '<p class="gr-tag">' + IC_HEART + '<span>Melayani Umat, Menguatkan Kepedulian, Menebar Keberkahan</span></p>' +
       '<div class="gr-meta"><span>' + IC_CAL + tgl + '</span>' + (year ? '<span>' + IC_CLK + 'Data Tahun ' + year + '</span>' : '') + '</div>';
