@@ -237,3 +237,28 @@ dialog form>.toolbar:last-child{position:sticky;bottom:-24px;z-index:2;margin:8p
   .surat-page .sr-table tr.sr-row td.ar::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:0;
     border-right:2px solid currentColor;border-top:2px solid currentColor;transform:translate(-65%,-50%) rotate(45deg)}
 }
+
+/* ==========================================================
+   9. SAPAAN DASHBOARD. Banner hanya tampil di HP (<= 900px).
+   ========================================================== */
+.gr-banner{display:none}
+@media(max-width:900px){
+  .gr-banner{display:block;position:relative;overflow:hidden;margin:0 0 14px;padding:16px 16px 14px;border-radius:20px;color:#fff;
+    background:linear-gradient(135deg,#0f3a2a,#1b6045 68%,#2b7551);box-shadow:0 10px 24px rgba(16,56,42,.18);animation:grRise .4s both}
+  .gr-banner:before{content:"";position:absolute;right:-30px;top:-44px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.07)}
+  .gr-banner:after{content:"";position:absolute;right:26px;bottom:-52px;width:96px;height:96px;border-radius:50%;background:rgba(213,181,110,.12)}
+  .gr-banner>*{position:relative;z-index:1}
+  .gr-sal{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--gold)}
+  .gr-time{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:600;color:#d9e9df}
+  .gr-time svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--gold);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .gr-title{margin:6px 0 8px;font-size:19px;font-weight:800;letter-spacing:-.025em;line-height:1.25;color:#fff}
+  .gr-text{margin:0 0 10px;font-size:12.5px;line-height:1.55;color:#d9e9df}
+  .gr-tag{margin:0 0 12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18);font-size:12px;font-weight:700;letter-spacing:.02em;line-height:1.5;color:var(--gold)}
+  .gr-meta{display:flex;flex-wrap:wrap;gap:6px}
+  .gr-meta span{padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);font-size:11px;font-weight:600}
+  /* Judul "Ringkasan / Dashboard" dan teks pembaruan digantikan banner */
+  .gr-banner+.db-head>div:first-child{display:none}
+  .gr-banner+.db-head .db-updated{display:none}
+  @keyframes grRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.gr-banner{animation:none!important}}

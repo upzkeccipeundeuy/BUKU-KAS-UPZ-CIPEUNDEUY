@@ -229,3 +229,66 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+/* ==========================================================
+   SAPAAN DASHBOARD (HP, layar <= 900px)
+   Banner selamat datang di atas dashboard. Di desktop/laptop banner
+   disembunyikan lewat CSS. Memakai admin() dari app.js.
+   ========================================================== */
+(function () {
+  'use strict';
+  const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const NAMA = { pagi: 'Selamat Pagi', siang: 'Selamat Siang', sore: 'Selamat Sore', malam: 'Selamat Malam' };
+  const IKON = {
+    pagi: '<circle cx="12" cy="13" r="4"/><path d="M12 4v2.5M4.5 13H2M22 13h-2.5M6 7l1.6 1.6M18 7l-1.6 1.6M4 19h16"/>',
+    siang: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+    sore: '<path d="M7 17a5 5 0 0 1 10 0"/><path d="M3 17h18M12 7v2.5M5 10l1.6 1.6M19 10l-1.6 1.6M6 21h12"/>',
+    malam: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'
+  };
+  const periode = h => h >= 4 && h <= 10 ? 'pagi' : h >= 11 && h <= 14 ? 'siang' : h >= 15 && h <= 17 ? 'sore' : 'malam';
+  const peran = () => { try { return admin() ? 'Administrator' : 'Pengunjung'; } catch (e) { return 'Pengunjung'; } };
+
+  function build(p, role, tgl, year) {
+    return '<p class="gr-sal">Assalamu’alaikum warahmatullahi wabarakatuh</p>' +
+      '<p class="gr-time"><svg viewBox="0 0 24 24" aria-hidden="true">' + IKON[p] + '</svg>' + NAMA[p] + ', ' + role + '</p>' +
+      '<h2 class="gr-title">Selamat Datang di Sistem Informasi UPZ Kecamatan Cipeundeuy</h2>' +
+      '<p class="gr-text">Bersama kita wujudkan pengelolaan zakat, infak, dan sedekah yang transparan, profesional, dan amanah demi kesejahteraan umat.</p>' +
+      '<p class="gr-tag">Melayani Umat, Menguatkan Kepedulian, Menebar Keberkahan</p>' +
+      '<div class="gr-meta"><span>' + tgl + '</span>' + (year ? '<span>Data Tahun ' + year + '</span>' : '') + '</div>';
+  }
+
+  function sync() {
+    const page = document.getElementById('page');
+    if (!page) return;
+    let b = page.querySelector('.gr-banner');
+    const head = page.querySelector('.db-head');
+    if (!head) { if (b) b.remove(); return; }
+    const d = new Date();
+    const p = periode(d.getHours());
+    const role = peran();
+    const sel = document.getElementById('dashPhYear');
+    const year = sel ? sel.value : '';
+    const tgl = HARI[d.getDay()] + ', ' + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear();
+    const key = [p, role, year, tgl].join('|');
+    if (!b || head.previousElementSibling !== b) {
+      if (b) b.remove();
+      b = document.createElement('section');
+      b.className = 'gr-banner no-print';
+      b.setAttribute('aria-label', 'Sapaan');
+      head.parentNode.insertBefore(b, head);
+    }
+    if (b.dataset.k !== key) { b.innerHTML = build(p, role, tgl, year); b.dataset.k = key; }
+  }
+
+  let q = 0;
+  const schedule = () => { if (!q) q = requestAnimationFrame(() => { q = 0; sync(); }); };
+  function start() {
+    const page = document.getElementById('page');
+    if (!page) return;
+    new MutationObserver(schedule).observe(page, { childList: true, subtree: true });
+    sync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
