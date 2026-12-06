@@ -298,3 +298,32 @@ dialog form>.toolbar:last-child{position:sticky;bottom:-24px;z-index:2;margin:8p
   .db-kpi small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10.5px;line-height:1.35}
   .db-meter{height:4px;margin-top:6px}
 }
+
+/* ==========================================================
+   11. HEADER PROFESIONAL (revisi): hierarki teks, logo, Login, garis emas
+   ========================================================== */
+header.app-header{background:linear-gradient(105deg,#0a2d21 0%,#0f4430 60%,#145139 100%);
+  box-shadow:inset 0 -2px 0 transparent,0 4px 18px rgba(10,36,26,.18);position:sticky}
+header.app-header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,#c9a65b,rgba(201,166,91,.25))}
+.hd-logo,.hd-fallback{box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.hd-logo{padding:3px}
+.hd-id{border-left:0;padding-left:0;gap:1px}
+.hd-id .hd-l1{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d9bd7e}
+.hd-id .hd-l2{font-size:17px;font-weight:800;letter-spacing:-.01em;color:#fff;line-height:1.2}
+.hd-id .hd-l3{display:block;font-size:11.5px;font-weight:500;color:#b9d8c8}
+.hd-auth{border-color:rgba(255,255,255,.26);min-height:36px}
+@media(max-width:900px){
+  header.app-header{min-height:60px;box-shadow:none;padding-bottom:9px}
+  .hd-logo,.hd-fallback{width:44px;height:44px}
+  .hd-id .hd-l1{font-size:9.5px;letter-spacing:.1em}
+  .hd-id .hd-l2{font-size:15.5px}
+  .hd-id .hd-l3{font-size:11px}
+  .gr-banner{margin-top:6px}
+  .layout{padding-top:14px}
+}
+@media(max-width:480px){
+  .hd-id .hd-l1{font-size:9px}
+  .hd-id .hd-l2{font-size:15px}
+  .hd-id .hd-l3{font-size:10.5px}
+}
