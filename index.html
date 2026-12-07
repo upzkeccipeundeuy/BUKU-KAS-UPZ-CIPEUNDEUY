@@ -1,213 +1,25 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aplikasi UPZ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="tampilan-baru.css">
-  <link rel="stylesheet" href="login-baru.css">
-  <style>.upz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:#145238;color:#fff}.upz-top .btn{background:#fff;color:#145238}#appTabs{display:flex;flex-wrap:wrap}</style>
-  <script src="config.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123c2d">
+<meta name="description" content="Sistem informasi Buku Kas Umum UPZ Kecamatan Cipeundeuy. Akses ringkasan kas dan laporan secara transparan.">
+<meta name="color-scheme" content="light">
+<title>BKU UPZ Cipeundeuy — Sistem Keuangan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui-polish.css">
 </head>
 <body>
-  <header class="upz-top"><strong>UPZ DKM · Unit Pengumpul Zakat</strong><button id="authBtn" class="btn" type="button">Login</button></header>
-  <main class="container">
-    <nav id="appTabs" class="phbi-tabs" aria-label="Menu UPZ">
-      <a href="#upz-perhimpunan">Perhimpunan</a><a href="#upz-pendistribusian">Pendistribusian</a><a href="#upz-laporan">Laporan</a><a href="#profil" id="kopTab" class="hidden">Data Kop</a>
-    </nav>
-    <div id="profil" data-page hidden>
-          <section class="panel admin-panel hidden" id="kopPanel">
-        <div class="section-heading"><div><p class="eyebrow green">IDENTITAS FORM A DAN FORM B</p><h3>Data Kop UPZ</h3></div><span class="private-note">Khusus administrator</span></div>
-        <p class="help-text">Diisi sekali di sini. Dipakai otomatis pada kop Form A (UPZ &rsaquo; Perhimpunan) dan Form B (UPZ &rsaquo; Pendistribusian).</p>
-        <form id="upzSettingsForm" class="upz-settings-grid">
-          <label>Tahun Hijriah<input id="upzTahunH" type="number" min="1400" max="1600" required></label>
-          <label>Tahun Masehi<input id="upzTahunM" type="number" min="2000" max="2200" required></label>
-          <label>Nama DKM/RW<input id="upzDkm" type="text" maxlength="120"></label>
-          <label>Desa/Kelurahan<input id="upzDesa" type="text" maxlength="120"></label>
-          <label>Kecamatan<input id="upzKecamatan" type="text" maxlength="120"></label>
-          <label>Nama Ketua UPZ<input id="upzKetua" type="text" maxlength="120"></label>
-          <label>Nama Ketua RW 004<input id="upzKetuaRw" type="text" maxlength="120"></label>
-          <label>Nomor HP<input id="upzHp" type="tel" maxlength="40"></label>
-          <div class="form-actions"><button id="upzSaveSettingsBtn" class="btn btn-primary" type="submit">Simpan Data Kop</button><span id="upzSettingsMsg" class="form-message" role="status"></span></div>
-        </form>
-      </section>
-              </div>
-    <div id="upz-perhimpunan" class="upz-page" data-page hidden>
-    <section id="upzGuest" class="panel">
-      <div class="upz-head"><div><p class="eyebrow green">RINGKASAN</p><h3 id="upzPubTitle">Perhimpunan</h3></div></div>
-      
-      <div class="upz-stats"><div class="upz-stat "><i data-lucide="users"></i><span>Jumlah Muzaki</span><b id="upzPubCount">0</b></div><div class="upz-stat "><i data-lucide="user-round"></i><span>Jumlah Jiwa</span><b id="upzPubJiwa">0</b></div><div class="upz-stat gold"><i data-lucide="wheat"></i><span>Beras (kg)</span><b id="upzPubBeras">0</b></div><div class="upz-stat money"><i data-lucide="wallet"></i><span>Total Uang</span><b id="upzPubTotal">Rp 0</b><div class="upz-src-bar" id="upzPubSrcBar" hidden></div><ul class="upz-src" id="upzPubSrc" hidden></ul></div></div>
-      <div class="upz-src-strip" id="upzPubSrcStrip" hidden></div>
-      <div id="upzPubList" class="upz-pub-wrap" hidden><p class="empty-state">Memuat data...</p></div>
-    </section>
-    <div id="upzAdmin" class="hidden">
-      <section class="panel upz-year-panel"><p class="help-text"><b id="upzYearNote"></b><br>Tahun dan data kop diatur di <a href="#profil">Data Kop</a>.</p></section>
-      <section class="panel admin-panel">
-        <div class="upz-head"><div><p class="eyebrow green">INPUT DATA</p><h3 id="upzFormTitle">Tambah Muzaki</h3></div></div>
-        <form id="upzForm" class="upz-form">
-          <input type="hidden" id="upzId">
-          <label class="upz-wide">Nama Muzaki (Kepala Keluarga)<input id="upzNama" type="text" maxlength="160" required></label>
-          <label class="upz-wide">Kp/Dsn/Blok<input id="upzAlamat" type="text" maxlength="160"></label>
-          <label>RT<input id="upzRt" type="text" maxlength="10" inputmode="numeric"></label>
-          <label>RW<input id="upzRw" type="text" maxlength="10" inputmode="numeric"></label>
-          <label>Jumlah Jiwa (orang)<input id="upzJiwa" type="number" min="0" step="1" value="0"></label>
-          <label>Zakat Fitrah - Uang (Rp)<input id="upzFitrahUang" type="number" min="0" step="1" value="0"></label>
-          <label>Zakat Fitrah - Beras (kg)<input id="upzFitrahBeras" type="number" min="0" step="0.1" value="0"></label>
-          <label>BIS Ramadhan (Rp)<input id="upzBis" type="number" min="0" step="1" value="0"></label>
-          <label>Zakat Mal (Rp)<input id="upzMal" type="number" min="0" step="1" value="0"></label>
-          <label>Infak Umum (Rp)<input id="upzInfak" type="number" min="0" step="1" value="0"></label>
-          <label>Fidyah (Rp)<input id="upzFidyah" type="number" min="0" step="1" value="0"></label>
-          <label>Jumlah (Rp)<input id="upzJumlah" type="text" readonly></label>
-          <div class="form-actions upz-wide">
-            <button id="upzSaveBtn" class="btn btn-primary" type="submit">Simpan</button>
-            <button id="upzCancelBtn" class="btn btn-muted hidden" type="button">Batal Edit</button>
-            <span id="upzMsg" class="form-message" role="status"></span>
-          </div>
-        </form>
-        <p class="help-text">Jumlah (Rp) = zakat fitrah uang + BIS Ramadhan + zakat mal + infak umum + fidyah. Beras dihitung terpisah dalam kilogram.</p>
-      </section>
-
-      <section class="panel">
-        <div class="upz-head">
-          <div><p class="eyebrow green">DAFTAR MUZAKI</p><h3 id="upzListTitle">Perhimpunan Tahun</h3></div>
-          <div class="report-actions">
-            <label class="print-date-field" for="upzTglLaporan">Tanggal laporan<input id="upzTglLaporan" type="date"></label>
-            <button id="upzPrintBtn" class="btn btn-primary" type="button">Unduh Form A (PDF)</button>
-            <button id="upzCetakBtn" class="btn btn-primary" type="button">Cetak Form A</button>
-            <button id="upzPrintBlankBtn" class="btn btn-outline" type="button">Unduh Form Kosong</button>
-            <button id="upzCetakBlankBtn" class="btn btn-outline" type="button">Cetak Form Kosong</button>
-          </div>
-        </div>
-        <div class="upz-stats"><div class="upz-stat "><i data-lucide="users"></i><span>Jumlah Muzaki</span><b id="upzSumMuzaki">0</b></div><div class="upz-stat "><i data-lucide="user-round"></i><span>Jumlah Jiwa</span><b id="upzSumJiwa">0</b></div><div class="upz-stat gold"><i data-lucide="wheat"></i><span>Beras (kg)</span><b id="upzSumBeras">0</b></div><div class="upz-stat money"><i data-lucide="wallet"></i><span>Total Uang</span><b id="upzSumTotal">Rp 0</b><div class="upz-src-bar" id="upzSumSrcBar" hidden></div><ul class="upz-src" id="upzSumSrc" hidden></ul></div></div>
-      <div class="upz-src-strip" id="upzSumSrcStrip" hidden></div>
-        <div class="upz-search"><label class="search-field">Cari muzaki<input id="upzSearch" type="search" placeholder="Cari nama atau alamat..."></label></div>
-        <div id="upzList" class="upz-list"><p class="empty-state">Memuat data...</p></div>
-      </section>
-    </div>
-    </div>
-    <div id="upz-pendistribusian" class="upz-page" data-page hidden>
-    <section id="distGuest" class="panel">
-      <div class="upz-head"><div><p class="eyebrow green">RINGKASAN</p><h3 id="distPubTitle">Pendistribusian</h3></div></div>
-      
-      <div class="upz-stats"><div class="upz-stat "><i data-lucide="users"></i><span>Jumlah Penerima</span><b id="distPubCount">0</b></div><div class="upz-stat "><i data-lucide="user-round"></i><span>Jumlah Jiwa</span><b id="distPubJiwa">0</b></div><div class="upz-stat gold"><i data-lucide="wheat"></i><span>Beras (kg)</span><b id="distPubBeras">0</b></div><div class="upz-stat money"><i data-lucide="wallet"></i><span>Total Uang</span><b id="distPubTotal">Rp 0</b></div></div>
-      <div id="distPubList" class="upz-pub-wrap" hidden><p class="empty-state">Memuat data...</p></div>
-    </section>
-    <div id="distAdmin" class="hidden">
-      <section class="panel upz-year-panel"><p class="help-text"><b id="distYearNote"></b><br>Tahun dan data kop diatur di <a href="#profil">Data Kop</a>.</p></section>
-      <section class="panel admin-panel">
-        <div class="upz-head"><div><p class="eyebrow green">INPUT DATA</p><h3 id="distFormTitle">Tambah Mustahik / Dhuafa</h3></div></div>
-        <form id="distForm" class="upz-form">
-          <input type="hidden" id="distId">
-          <label class="upz-wide">Nama Mustahik dan Dhuafa (Kepala Keluarga)<input id="distNama" type="text" maxlength="160" required></label>
-          <label class="upz-wide">Kp/Dsn/Blok<input id="distAlamat" type="text" maxlength="160"></label>
-          <label>RT<input id="distRt" type="text" maxlength="10" inputmode="numeric"></label>
-          <label>RW<input id="distRw" type="text" maxlength="10" inputmode="numeric"></label>
-          <label>Jumlah Jiwa (orang)<input id="distJiwa" type="number" min="0" step="1" value="0"></label>
-          <label>Zakat Fitrah - Uang (Rp)<input id="distFitrahUang" type="number" min="0" step="1" value="0"></label>
-          <label>Zakat Fitrah - Beras (kg)<input id="distFitrahBeras" type="number" min="0" step="0.1" value="0"></label>
-          <label>BIS Ramadhan (Rp)<input id="distBis" type="number" min="0" step="1" value="0"></label>
-          <label>Zakat Mal (Rp)<input id="distMal" type="number" min="0" step="1" value="0"></label>
-          <label>Infak Umum (Rp)<input id="distInfak" type="number" min="0" step="1" value="0"></label>
-          <label>Fidyah (Rp)<input id="distFidyah" type="number" min="0" step="1" value="0"></label>
-          <label>Jumlah (Rp)<input id="distJumlah" type="text" readonly></label>
-          <div class="form-actions upz-wide">
-            <button id="distSaveBtn" class="btn btn-primary" type="submit">Simpan</button>
-            <button id="distCancelBtn" class="btn btn-muted hidden" type="button">Batal Edit</button>
-            <span id="distMsg" class="form-message" role="status"></span>
-          </div>
-        </form>
-        <p class="help-text">Jumlah (Rp) = zakat fitrah uang + BIS Ramadhan + zakat mal + infak umum + fidyah. Beras dihitung terpisah dalam kilogram.</p>
-      </section>
-
-      <section class="panel">
-        <div class="upz-head">
-          <div><p class="eyebrow green">DAFTAR MUSTAHIK</p><h3 id="distListTitle">Pendistribusian Tahun</h3></div>
-          <div class="report-actions">
-            <label class="print-date-field" for="distTglLaporan">Tanggal laporan<input id="distTglLaporan" type="date"></label>
-            <button id="distPrintBtn" class="btn btn-primary" type="button">Unduh Form B (PDF)</button>
-            <button id="distCetakBtn" class="btn btn-primary" type="button">Cetak Form B</button>
-            <button id="distPrintBlankBtn" class="btn btn-outline" type="button">Unduh Form Kosong</button>
-            <button id="distCetakBlankBtn" class="btn btn-outline" type="button">Cetak Form Kosong</button>
-          </div>
-        </div>
-        <div class="upz-stats"><div class="upz-stat "><i data-lucide="users"></i><span>Jumlah Penerima</span><b id="distSumMuzaki">0</b></div><div class="upz-stat "><i data-lucide="user-round"></i><span>Jumlah Jiwa</span><b id="distSumJiwa">0</b></div><div class="upz-stat gold"><i data-lucide="wheat"></i><span>Beras (kg)</span><b id="distSumBeras">0</b></div><div class="upz-stat money"><i data-lucide="wallet"></i><span>Total Uang</span><b id="distSumTotal">Rp 0</b></div></div>
-        <div class="upz-search"><label class="search-field">Cari mustahik<input id="distSearch" type="search" placeholder="Cari nama atau alamat..."></label></div>
-        <div id="distList" class="upz-list"><p class="empty-state">Memuat data...</p></div>
-      </section>
-    </div>
-    </div>
-    <div id="upz-laporan" class="upz-page" data-page hidden>
-    <section id="lapYearPanel" class="panel upz-year-panel hidden"><p class="help-text"><b id="lapYearNote"></b><br>Tahun dan data kop diatur di <a href="#profil">Data Kop</a>.</p></section>
-    <section class="panel">
-      <div class="upz-lap-head">
-        <div><p class="eyebrow green">FORM C DKM/RT/RW</p><h3 id="lapTitle">Laporan Tahun</h3></div>
-        <div id="lapTools" class="upz-lap-actions hidden">
-          <label class="upz-lap-date" for="lapTglLaporan">Tanggal laporan<input id="lapTglLaporan" type="date"></label>
-          <button id="lapPrintBtn" class="btn btn-primary" type="button">Unduh Form C (PDF)</button>
-          <button id="lapCetakBtn" class="btn btn-primary" type="button">Cetak Form C</button>
-          <button id="lapPrintBlankBtn" class="btn btn-outline" type="button">Unduh Form Kosong</button>
-          <button id="lapCetakBlankBtn" class="btn btn-outline" type="button">Cetak Form Kosong</button>
-        </div>
-      </div>
-      <div class="upz-stats"><div class="upz-stat "><i data-lucide="users"></i><span>Jumlah Muzaki</span><b id="lapMuzaki">0</b></div><div class="upz-stat "><i data-lucide="heart-handshake"></i><span>Jumlah Mustahik</span><b id="lapMustahik">0</b></div><div class="upz-stat money"><i data-lucide="wallet"></i><span>Total Pengumpulan</span><b id="lapTotal">Rp 0</b></div><div class="upz-stat gold" hidden><i data-lucide="home"></i><span>Tetap di DKM/RT/RW</span><b id="lapDkm">Rp 0</b></div></div>
-    </section>
-    <div class="upz-lap-sec"><h3>Rincian per jenis dana</h3><span>Nama warga tidak ditampilkan</span></div>
-    <div id="lapCards" class="upz-lap-grid"><p class="empty-state">Memuat data...</p></div>
-    <div class="upz-lap-sec" hidden><h3>Pembagian per tingkat</h3></div>
-    <div id="lapLevels" class="upz-lap-card" hidden></div>
-    </div>
-    <div id="transaksi" data-page hidden>
-      </main>
-  <dialog id="loginDialog" class="login-dialog">
-    <form id="loginForm" method="dialog">
-      <div class="login-head">
-        <img class="login-logo" src="logo-masjid.png" alt="Logo masjid">
-        <div class="login-title">
-          <p class="eyebrow">AREA PENGURUS</p>
-          <h2>Login Administrator</h2>
-          <p class="login-sub">Masuk untuk mengelola data UPZ</p>
-        </div>
-        <button id="loginCloseBtn" class="close-btn" type="button" aria-label="Tutup">×</button>
-      </div>
-      <div class="login-body">
-        <div class="login-field">
-          <label for="loginEmail">Email atau Username</label>
-          <div class="login-input">
-            <svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            <input id="loginEmail" type="text" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="email atau username" required>
-          </div>
-        </div>
-        <div class="login-field">
-          <label for="loginPassword">Password</label>
-          <div class="login-input">
-            <svg class="li-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" required>
-            <button id="loginTogglePw" class="login-eye" type="button" aria-label="Tampilkan password" aria-pressed="false">
-              <svg class="eye-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>
-            </button>
-          </div>
-        </div>
-        <p id="loginMessage" class="form-message" role="status"></p>
-        <button id="loginSubmitBtn" class="btn btn-primary btn-full" type="submit">Masuk</button>
-        <p class="login-hint">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-          <span>Akun administrator dibuat melalui dashboard Supabase oleh pengelola sistem.</span>
-        </p>
-      </div>
-    </form>
-  </dialog>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
-  <script src="upz.js"></script>
-  <script src="login-baru.js"></script>
-</body>
-</html>
+<header class="app-header">
+<div class="hd-brand"><span id="brandFallback" class="hd-fallback" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9.5L19 7v13.5H6z"/><path d="M9 12h7M9 15.5h7"/></svg></span><img id="brandLogo" class="hd-logo" alt="" width="46" height="46" hidden><div class="hd-id"><strong><span class="hd-l1">UNIT PENGUMPUL ZAKAT (UPZ)</span><span class="hd-l2">Kecamatan Cipeundeuy</span><span class="hd-l3">Kabupaten Subang</span></strong><span id="hdContact"></span></div></div>
+<div class="hd-actions"><span class="pill" id="role"></span><button type="button" id="hdAuth" class="hd-auth"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M4 12h10M10.5 8.5 14 12l-3.5 3.5"/></svg><span id="hdAuthLabel">Login</span></button></div>
+</header>
+<aside id="sidebar"><nav id="nav"></nav></aside>
+<main>
+<div class="layout"><div id="status" role="status" hidden></div><section id="page"></section></div></main>
+<dialog id="modal"></dialog><dialog id="confirmDlg"></dialog><div id="toasts" aria-live="polite"></div><script src="profile.js"></script><script src="receipt.js"></script><script src="report.js"></script><script src="rekap.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="excel.js"></script><script src="upzdesa.js"></script><script src="surat.js"></script><script src="app.js"></script><script src="ui-polish.js"></script>
+</body></html>
