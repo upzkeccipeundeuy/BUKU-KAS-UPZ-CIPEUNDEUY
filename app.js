@@ -67,8 +67,8 @@ let suratOpen = false;
 const upzkecGroup = ['Perhimpunan','Pendistribusian','Form C2A','Form C2B'];
 let upzkecOpen = false;
 ICON['Form C2A'] = ICON['Form C2B'] = ICON['Rekap Laporan'];
-ICON['UPZ KEC'] = '<path d="M4 5.5h16v13H4z"/><path d="M8 9h8M8 12.5h8M8 16h4"/>';
-ICON['UPZ DESA'] = ICON['Data UPZ Desa'] = '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M9 19.5v-5h6v5"/>';
+ICON['UPZ KEC'] = '<path d="M5 20V4h10v16M15 9h4v11M3 20h18M8 8h4M8 12h4M8 16h4"/>';
+ICON['UPZ DESA'] = ICON['Data UPZ Desa'] = '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>';
 ICON['Perhimpunan Desa'] = ICON.Perhimpunan;
 
 /* ===== Mode HP: menu induk membuka halaman daftar submenu ===== */
@@ -99,12 +99,12 @@ function menuLists() {
       ['Pemasukan','Pemasukan','Catatan uang masuk','Pemasukan'],
       ['Pengeluaran','Pengeluaran','Catatan uang keluar','Pengeluaran'],
       ['Cetak Laporan','Cetak Laporan','Laporan siap cetak','Cetak Laporan']]},
-    ud:{title:'UPZ DESA',desc:'Data dan laporan UPZ tingkat desa dan kelurahan.',group:udGroup,first:'Data UPZ Desa',items:[
+    ud:{title:'UPZ Desa',desc:'Data dan laporan UPZ tingkat desa dan kelurahan.',group:udGroup,first:'Data UPZ Desa',items:[
       ['Data UPZ Desa','Data UPZ Desa','Identitas UPZ desa dan kelurahan','Data UPZ Desa'],
       ['Perhimpunan Desa','Perhimpunan','Dana zakat yang dikumpulkan','Perhimpunan Desa'],
       ['Pendistribusian Desa','Pendistribusian','Dana zakat yang disalurkan','Pendistribusian Desa'],
       ['Rekap Laporan Desa','Rekap Laporan','Rekap laporan per desa','Rekap Laporan Desa']]},
-    upzkec:{title:'UPZ KEC',desc:'Data dan laporan UPZ tingkat kecamatan.',group:upzkecGroup,first:'Perhimpunan',items:[
+    upzkec:{title:'UPZ Kecamatan',desc:'Data dan laporan UPZ tingkat kecamatan.',group:upzkecGroup,first:'Perhimpunan',items:[
       ['Perhimpunan','Perhimpunan','Dana zakat yang dikumpulkan','Perhimpunan'],
       ['Pendistribusian','Pendistribusian','Dana zakat yang disalurkan','Pendistribusian'],
       ['Form C2A','Rekap Laporan','Form C2A dan C2B','Rekap Laporan']]}
@@ -474,6 +474,7 @@ function dashboardPage() {
   const peak=Math.max(1,...PH_COMPONENTS.flatMap(([k])=>[sum(pl,r=>Number(r[k]||0)),sum(dl,r=>Number(r[k]||0))]));
   const compRows=PH_COMPONENTS.map(([k,label])=>{
     const a=sum(pl,r=>Number(r[k]||0)), b=sum(dl,r=>Number(r[k]||0));
+    if(!a&&!b) return '<li class="db-comp zero"><span class="db-comp-name">'+label+'</span><span class="db-comp-none">Rp 0 (belum ada transaksi)</span></li>';
     return '<li class="db-comp"><span class="db-comp-name">'+label+'</span><div class="db-comp-bars">'+
       '<div class="db-comp-line"><span class="db-track"><i class="in" style="width:'+(a/peak*100)+'%"></i></span><b>'+money(a)+'</b></div>'+
       '<div class="db-comp-line"><span class="db-track"><i class="out" style="width:'+(b/peak*100)+'%"></i></span><b>'+money(b)+'</b></div></div></li>';
@@ -788,13 +789,13 @@ function render() {
     }
     if(name==='UPZ DESA') {
       const inUd = udGroup.includes(screen)||menuKey==='ud';
-      return '<button type="button" id="udParent" class="nav-parent'+(inUd?' in-group active':'')+(udOpen?' open':'')+'" '+(inUd?'aria-current="page" ':'')+'aria-expanded="'+udOpen+'" aria-controls="udSub"><span class="nav-icon" aria-hidden="true">'+svgIcon('UPZ DESA')+'</span><span class="nav-label">UPZ DESA</span><span class="nav-chevron" aria-hidden="true"></span></button>'+
+      return '<button type="button" id="udParent" class="nav-parent'+(inUd?' in-group active':'')+(udOpen?' open':'')+'" '+(inUd?'aria-current="page" ':'')+'aria-expanded="'+udOpen+'" aria-controls="udSub"><span class="nav-icon" aria-hidden="true">'+svgIcon('UPZ DESA')+'</span><span class="nav-label"><span class="lbl-desk">UPZ Desa</span><span class="lbl-mob">UPZ Desa</span></span><span class="nav-chevron" aria-hidden="true"></span></button>'+
         '<div class="nav-sub'+(udOpen?' show':'')+'" id="udSub">'+navButton('Data UPZ Desa','Data UPZ Desa','Data UPZ Desa')+navButton('Perhimpunan Desa','Perhimpunan','Perhimpunan Desa')+navButton('Pendistribusian Desa','Pendistribusian','Pendistribusian Desa')+navButton('Rekap Laporan Desa','Rekap Laporan','Rekap Laporan Desa')+'</div>';
     }
     if(name==='UPZ KEC') {
       const inUpzKec = upzkecGroup.includes(screen)||menuKey==='upzkec';
       const rekapActive = rekapGroup.includes(screen);
-      return '<button type="button" id="upzkecParent" class="nav-parent'+(inUpzKec?' in-group active':'')+(upzkecOpen?' open':'')+'" '+(inUpzKec?'aria-current="page" ':'')+'aria-expanded="'+upzkecOpen+'" aria-controls="upzkecSub"><span class="nav-icon" aria-hidden="true">'+svgIcon('UPZ KEC')+'</span><span class="nav-label">UPZ KEC</span><span class="nav-chevron" aria-hidden="true"></span></button>'+
+      return '<button type="button" id="upzkecParent" class="nav-parent'+(inUpzKec?' in-group active':'')+(upzkecOpen?' open':'')+'" '+(inUpzKec?'aria-current="page" ':'')+'aria-expanded="'+upzkecOpen+'" aria-controls="upzkecSub"><span class="nav-icon" aria-hidden="true">'+svgIcon('UPZ KEC')+'</span><span class="nav-label"><span class="lbl-desk">UPZ Kecamatan</span><span class="lbl-mob">UPZ Kec</span></span><span class="nav-chevron" aria-hidden="true"></span></button>'+
         '<div class="nav-sub'+(upzkecOpen?' show':'')+'" id="upzkecSub">'+navButton('Perhimpunan','Perhimpunan','Perhimpunan')+navButton('Pendistribusian','Pendistribusian','Pendistribusian')+'<button type="button" data-page="Form C2A" class="'+(rekapActive?'active':'')+'" '+(rekapActive?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+svgIcon('Rekap Laporan')+'</span><span class="nav-label">Rekap Laporan</span></button></div>';
     }
     if(name==='BKU') {

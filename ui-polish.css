@@ -474,3 +474,14 @@ header.app-header:after{content:"";position:absolute;left:-10%;right:-10%;bottom
   .app-header .pill{padding:0 16px}
   .hd-auth{padding:0 20px}
 }
+
+/* Dashboard desktop & laptop: isi penuh, teks lebih jelas */
+@media screen and (min-width:901px){
+  .layout:has(.db-grid){max-width:none;padding-left:24px;padding-right:24px}
+  .db-kpi-label{font-size:14px;color:#3f564c}
+  .db-kpi small{font-size:13.5px;color:#4a6056}
+  .db-panel-head h2{font-size:19px}
+  .db-panel-head p,.db-foot{font-size:14px;color:#4a6056}
+}
+.db-comp.zero{padding:7px 0}
+.db-comp-none{font-size:13px;color:var(--muted)}
