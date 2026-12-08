@@ -19,3 +19,14 @@
   #page table{font-size:14px}
 }
 @media screen and (min-width:901px){#page .gr-banner+.db-head{min-height:0;height:auto;padding:0;margin:0 0 10px;align-items:center}}
+/* Halaman menu selain dashboard: judul, lebar, tombol, tabel seragam */
+@media screen and (min-width:901px){
+  #page .layout,#page.layout,.layout:has(.panel){max-width:none;padding-left:24px;padding-right:24px}
+  #page .ph-heading,#page .panel>h1:first-child{border-left:4px solid #c9a65b;padding-left:14px;margin-bottom:18px}
+  #page h1{font-size:25px;line-height:1.25;margin:2px 0 4px;color:#123c2d}
+  #page .crumb{margin:0;font-size:13px;color:#4a6056}
+  #page .panel{border-radius:16px;padding:22px 24px}
+  #page table thead th{background:#e6f1eb;color:#123c2d}
+  #page tbody tr:nth-child(even) td{background:#f8fbf9}
+  #page button:not([class*="del"]):not([class*="danger"]):not(.nav-parent){min-height:38px;font-weight:650}
+}
