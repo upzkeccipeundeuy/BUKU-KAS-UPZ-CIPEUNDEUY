@@ -1,0 +1,21 @@
+@media screen{
+  #page td.num{text-align:right;font-variant-numeric:tabular-nums}
+  #page tfoot td,#page tr.total td{font-weight:750}
+  #page .scroll:has(table){max-height:70vh;overflow:auto}
+  #page .scroll thead{position:sticky;top:0;z-index:3;background:#f2f7f4}
+  .tbl-cari{display:block;width:min(320px,100%);margin:0 0 10px}
+  tr.cari-hide{display:none}
+  #page button:not(.nav-parent){border-radius:10px}
+  .app-foot{padding:18px 24px 26px;font-size:13px;color:#4a6056;text-align:center;border-top:1px solid #dfe9e3}
+}
+@media screen and (max-width:900px){.app-foot{padding-bottom:100px}}
+@media screen and (min-width:901px){
+  .gr-banner{padding:14px 22px;margin-bottom:12px}
+  .gr-time,.gr-text{display:none!important}
+  .gr-banner h2.gr-title{margin:2px 0;font-size:19px}
+  .gr-banner p.gr-tag{margin-top:2px}
+  .gr-banner+.db-head>div:first-child{display:none}
+  .gr-banner+.db-head{justify-content:flex-end;margin-bottom:12px}
+  #page table{font-size:14px}
+}
+@media screen and (min-width:901px){#page .gr-banner+.db-head{min-height:0;height:auto;padding:0;margin:0 0 10px;align-items:center}}

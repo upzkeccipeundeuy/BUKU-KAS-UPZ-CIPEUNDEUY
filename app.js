@@ -458,13 +458,15 @@ function dashboardPage() {
   const pJiwa=sum(pl,r=>Number(r.jumlah_jiwa||0)), dJiwa=sum(dl,r=>Number(r.jumlah_jiwa||0));
   const ratio=pTot?Math.min(100,dTot/pTot*100):0;
   const val=v=>busy?'<i class="sk db-sk"></i>':bad?'—':v;
-  const updated=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
+  const stamp=Math.max(0,...[...pl,...dl].map(r=>Date.parse(r.updated_at||r.created_at)||0));
+  const updated=stamp?new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(stamp)):'';
+  const yoy=(list,now)=>{const prev=list.filter(r=>Number(r.tahun)===Number(year)-1).reduce((t,r)=>t+phJumlah(r),0);if(!prev)return '';const d=(now-prev)/prev*100;return '<br>'+(d<0?'Turun ':'Naik ')+angka.format(Math.round(Math.abs(d)*10)/10)+'% dari '+(Number(year)-1);};
 
   const kpi=(cls,icon,label,value,note,extra='')=>'<article class="db-kpi '+cls+'"><span class="db-kpi-ico" aria-hidden="true">'+svgIcon(icon)+'</span>'+
     '<div class="db-kpi-body"><span class="db-kpi-label">'+label+'</span><strong class="db-kpi-val">'+value+'</strong><small>'+note+'</small>'+extra+'</div></article>';
   const kpis='<section class="db-kpis" aria-label="Ringkasan utama">'+
-    kpi('in','Perhimpunan','Total Pengumpulan',val(money(pTot)),val(angka.format(pJiwa)+' jiwa muzaki · '+pl.length+' UPZ'))+
-    kpi('out','Pendistribusian','Total Pendistribusian',val(money(dTot)),val(angka.format(dJiwa)+' jiwa mustahik · '+dl.length+' UPZ'))+
+    kpi('in','Perhimpunan','Total Pengumpulan',val(money(pTot)),val(angka.format(pJiwa)+' jiwa muzaki · '+pl.length+' UPZ'+yoy(P.rows,pTot)))+
+    kpi('out','Pendistribusian','Total Pendistribusian',val(money(dTot)),val(angka.format(dJiwa)+' jiwa mustahik · '+dl.length+' UPZ'+yoy(D.rows,dTot)))+
     kpi('net','Selisih','Selisih Dana',val(money(pTot-dTot)),'Pengumpulan dikurangi pendistribusian')+
     kpi('rate','Rasio','Rasio Penyaluran',val(angka.format(Math.round(ratio*10)/10)+'%'),'Pendistribusian terhadap pengumpulan',
       '<div class="db-meter" role="img" aria-label="Rasio penyaluran '+Math.round(ratio)+' persen"><i style="width:'+(busy||bad?0:ratio)+'%"></i></div>')+
@@ -533,7 +535,7 @@ function dashboardPage() {
 
   return '<div class="db">'+
     '<div class="db-head"><div><p class="db-eyebrow">Ringkasan</p><h1>Dashboard</h1><p class="db-sub">Pengumpulan dan pendistribusian ZIS · '+esc(nama)+'</p></div>'+
-    '<div class="db-tools"><span class="db-updated">'+svgIcon('Kalender')+'Diperbarui '+updated+'</span>'+
+    '<div class="db-tools">'+(updated?'<span class="db-updated">'+svgIcon('Kalender')+'Data diperbarui '+updated+'</span>':'')+
     '<label class="db-year">Tahun<select id="dashPhYear">'+years.map(y=>'<option value="'+y+'" '+(y===year?'selected':'')+'>'+y+'</option>').join('')+'</select></label></div></div>'+
     kpis+'<div class="db-grid"><div class="db-main">'+composition+rankTable('Perhimpunan',pl)+rankTable('Pendistribusian',dl)+'</div>'+side+'</div></div>';
 }
@@ -562,6 +564,7 @@ async function loadPh(kind=screen) {
         const target=grouped.get(key);
         for(const field of PH_SUM) target[field]+=Number(r[field]||0);
         target.jumlah_transaksi++;
+        const waktu=r.updated_at||r.created_at; if(waktu&&(!target.updated_at||Date.parse(waktu)>Date.parse(target.updated_at))) target.updated_at=waktu;
       }
       S.rows=[...grouped.values()];
     } else {
@@ -583,6 +586,7 @@ async function loadPh(kind=screen) {
         const target=grouped.get(key);
         for(const field of PH_SUM) target[field]+=Number(r[field]||0);
         target.jumlah_transaksi++;
+        const waktu=r.updated_at||r.created_at; if(waktu&&(!target.updated_at||Date.parse(waktu)>Date.parse(target.updated_at))) target.updated_at=waktu;
       }
       S.rows=[...grouped.values()].sort((a,b)=>b.tahun-a.tahun||a.nama_upz.localeCompare(b.nama_upz,'id'));
     }
