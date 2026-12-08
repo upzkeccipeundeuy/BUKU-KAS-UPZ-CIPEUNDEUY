@@ -485,3 +485,18 @@ header.app-header:after{content:"";position:absolute;left:-10%;right:-10%;bottom
 }
 .db-comp.zero{padding:7px 0}
 .db-comp-none{font-size:13px;color:var(--muted)}
+
+/* Sapaan dashboard di desktop & laptop */
+@media screen and (min-width:901px){
+  .gr-banner{display:block;margin:0 0 18px;padding:20px 24px;border-radius:16px;color:#fff;
+    background:linear-gradient(105deg,#0f3a2a,#1b6045 70%,#2b7551)}
+  .gr-banner p,.gr-banner h2{margin:0}
+  .gr-sal{font-size:15px;font-style:italic;color:#ecd392}
+  .gr-time{display:flex;align-items:center;gap:7px;font-size:13.5px;color:#d9e9df}
+  .gr-banner svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
+  .gr-banner h2.gr-title{margin:8px 0 6px;font-size:22px;line-height:1.3;color:#fff}
+  .gr-title span{display:inline;margin-right:6px}
+  .gr-text{max-width:80ch;font-size:14.5px;color:#e3f0e8}
+  .gr-banner p.gr-tag{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:13.5px;font-weight:600;color:#ecd392}
+  .gr-meta{display:none}
+}
