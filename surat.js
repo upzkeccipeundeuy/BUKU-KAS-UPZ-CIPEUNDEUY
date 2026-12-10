@@ -120,7 +120,7 @@ const srSavedTtd = () => SR.rows.find(r=>r.id===SR.cur)?.detail?.ttd;
 /* ---------- Tampilan kertas surat (dipakai untuk pratinjau dan cetak) ---------- */
 function srKop() {
   // Kop surat berupa gambar resmi (sudah memuat logo, nama UPZ, alamat, kontak, dan garis ganda)
-  return '<div class="sr-kop sr-kop-img"><img src="kop-surat.png" alt="Kop surat BAZNAS Kabupaten Subang — UPZ Kecamatan Cipeundeuy"></div>';
+  return '<div class="sr-kop sr-kop-img"><img src="kop-surat.png?v=2" alt="Kop surat BAZNAS Kabupaten Subang — UPZ Kecamatan Cipeundeuy"></div>';
 }
 const srLines = s => String(s||'').split('\n').filter(x=>x.trim());
 function srParas(text) {
