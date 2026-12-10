@@ -10,6 +10,11 @@ function toast(message,type='ok') {
   el.innerHTML='<span class="toast-ico" aria-hidden="true">'+(type==='error'?'!':'✓')+'</span><span></span>';
   el.lastChild.textContent=message;
   box.appendChild(el);
+  if(box.showPopover) { // tampil di atas pop up yang sedang terbuka
+    box.popover='manual';
+    if(box.matches(':popover-open')) box.hidePopover();
+    box.showPopover();
+  }
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),250);},type==='error'?6000:3200);
 }
 function confirmDialog(title,message,okLabel='Hapus') {
@@ -823,7 +828,9 @@ function render() {
   } else if(screen==='Profil') {
     content = profilePage();
   } else if(screen==='Login') {
-    content = '<div class="login-shell"><div class="login-side"><img src="logo-baznas.png" alt="" width="72" height="72"><h2>BKU UPZ Cipeundeuy</h2><p>Sistem informasi buku kas umum yang transparan dan akuntabel.</p><blockquote>“Ambillah zakat dari sebagian harta mereka…”<small>QS. At-Taubah: 103</small></blockquote></div><section class="panel login"><h1>Login Admin</h1><p class="muted">Gunakan akun yang terdaftar di Supabase Auth.</p><form id="login"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label><div id="loginError" role="alert"></div><button>Masuk</button><button type="button" class="secondary" id="demo">Coba Admin Demo</button></form></section></div>';
+    // Form login tampil sebagai pop up di atas Dashboard
+    phDashEnsure();
+    content = dashboardPage()+'<dialog id="loginDlg" class="no-print" aria-label="Login Admin"><div class="login-shell"><div class="login-side"><img src="logo-baznas.png" alt="" width="72" height="72"><h2>BKU UPZ Cipeundeuy</h2><p>Sistem informasi buku kas umum yang transparan dan akuntabel.</p><blockquote>“Ambillah zakat dari sebagian harta mereka…”<small>QS. At-Taubah: 103</small></blockquote></div><section class="panel login"><h1>Login Admin</h1><p class="muted">Gunakan akun yang terdaftar di Supabase Auth.</p><form id="login"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label><div id="loginError" role="alert"></div><button>Masuk</button><button type="button" class="secondary" id="demo">Coba Admin Demo</button><button type="button" class="secondary" id="loginTutup">Tutup</button></form></section></div></dialog>';
   } else if(suratGroup.includes(screen)) {
     content = suratPage();
   } else if(PH_KINDS[screen]) {
@@ -891,6 +898,12 @@ function render() {
   if(screen==='Form C2A') bindRekap();
   if(screen==='Form C2B') bindRekapC2B();
   $('login')?.addEventListener('submit',login);
+  const loginDlg = $('loginDlg');
+  if(loginDlg) {
+    loginDlg.showModal();
+    loginDlg.addEventListener('close',()=>{if(screen==='Login') go('Dashboard');});
+    $('loginTutup').onclick = ()=>loginDlg.close();
+  }
   $('demo')?.addEventListener('click',()=>{simulated=true;screen='Dashboard';loadProfile();refresh();});
   $('add')?.addEventListener('click',()=>edit());
   $('editProfile')?.addEventListener('click',editInstitution);

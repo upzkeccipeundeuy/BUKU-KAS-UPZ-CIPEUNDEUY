@@ -1747,3 +1747,13 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
 /* Kertas untuk file unduhan PDF (lebar isi = A4 dikurangi margin) */
 .surat-paper.sr-pdf{width:174mm;min-width:0;max-width:174mm;min-height:0;margin:0;padding:0;border:0;box-shadow:none}
 .surat-paper table:not(.sr-rinci) tr{background:transparent!important}
+
+/* ---------- Form isian sebagai pop up ---------- */
+#toasts[popover]{inset:auto 20px 20px auto;margin:0;border:0;padding:0;background:transparent;overflow:visible}
+@media(max-width:900px){#toasts[popover]{inset:auto 16px 84px 16px}}
+#srFormDlg[open]{width:min(720px,calc(100% - 20px));max-width:none;padding:0 18px 18px;border:0;border-radius:16px}
+#srFormDlg::backdrop,#loginDlg::backdrop{background:#0b2119a8}
+.sr-dlg-head{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 -18px 14px;padding:14px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.sr-dlg-head h2{margin:0;font-size:18px}
+#loginDlg[open]{width:min(900px,calc(100% - 20px));max-width:none;padding:0;border:0;border-radius:24px}
+#loginDlg .login-shell{margin:0;box-shadow:none}

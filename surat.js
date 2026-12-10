@@ -233,6 +233,7 @@ function srNew() {
 function srEnter() {
   const want = SR.want!=null ? SR.rows.find(r=>String(r.id)===String(SR.want)) : null;
   SR.want = null;
+  SR.formOpen = !!want && admin(); SR.dirty = false; SR.scroll = 0;
   if(want) {SR.cur = want.id; if(admin()) SR.draft = srRowToDraft(want); return;}
   if(admin()) srNew(); else SR.cur = srRowsNow()[0]?.id ?? null;
 }
@@ -294,7 +295,7 @@ async function srSave() {
       }
     }
     SR.rows = [saved,...SR.rows.filter(r=>r.id!==saved.id)].sort((a,b)=>b.tanggal.localeCompare(a.tanggal)||b.id-a.id);
-    SR.cur = saved.id; SR.draft = srRowToDraft(saved);
+    SR.cur = saved.id; SR.draft = srRowToDraft(saved); SR.formOpen = false; SR.dirty = false;
     toast('Surat disimpan. Nomor: '+saved.nomor);
   } catch(error) {
     SR.saving = false;
@@ -312,7 +313,7 @@ async function srDelete() {
   try {
     if(!simulated) await api('/rest/v1/surat?id=eq.'+old.id,{method:'DELETE',token:session.access_token});
     SR.rows = SR.rows.filter(r=>r.id!==old.id);
-    srNew(); toast('Surat dihapus.'); render();
+    srNew(); SR.formOpen = false; SR.dirty = false; toast('Surat dihapus.'); render();
   } catch(error) {toast(error.message,'error');}
 }
 
@@ -399,7 +400,8 @@ function suratPage() {
   else if(row) {const d=srRowToDraft(row); paper = srPaper(d,row.detail?.ttd||srTtd(d));}
   const list = rows.length ? rows.map(r=>'<button type="button" class="sr-item'+(r.id===SR.cur?' on':'')+'" data-sr-id="'+srEsc(r.id)+'"><span><b>'+srEsc(r.perihal)+'</b><small>'+srEsc(r.nomor)+' · '+srTgl(r.tanggal)+'</small></span><span class="sr-tag">'+srEsc(String(r.jenis).replace('Surat ',''))+'</span></button>').join('') : emptyState('Belum ada '+srEsc(jn.toLowerCase()),adm?'Ketik surat pertama pada formulir di bawah.':'');
   return '<div class="surat-page">'+head+srTabs()+'<div class="sr-grid">'+
-    '<section class="panel no-print"><div class="toolbar"><h2>Daftar '+srEsc(jn)+'</h2>'+(adm?'<button type="button" id="srNew">+ Surat Baru</button>':'')+'</div><div class="sr-list">'+list+'</div>'+(adm?'<div class="toolbar"><h2>'+(SR.cur!=null?'Ubah Surat':'Ketik Surat Baru')+'</h2></div>'+srForm(SR.draft):(row?'<div class="sr-actions"><button type="button" data-sr-preview>Pratinjau Surat</button></div>':''))+'</section>'+
+    '<section class="panel no-print"><div class="toolbar"><h2>Daftar '+srEsc(jn)+'</h2>'+(adm?'<button type="button" id="srNew">+ Surat Baru</button>':'')+'</div><div class="sr-list">'+list+'</div>'+(adm?'':(row?'<div class="sr-actions"><button type="button" data-sr-preview>Pratinjau Surat</button></div>':''))+'</section>'+
+    (adm&&SR.formOpen?'<dialog id="srFormDlg" class="no-print" aria-labelledby="srFormTitle"><div class="sr-dlg-head"><h2 id="srFormTitle">'+(SR.cur!=null?'Ubah ':'Tambah ')+srEsc(jn)+'</h2><button type="button" class="secondary" id="srTutup">Tutup</button></div>'+srForm(SR.draft)+'</dialog>':'')+
     /* Kertas sumber: tersembunyi di layar, dipakai untuk cetak dan jendela pratinjau */
     '<div class="sr-source" aria-hidden="true"><div class="sr-stage"><div class="surat-paper" id="srPaper">'+paper+'</div></div></div>'+
     '</div></div>';
@@ -483,10 +485,14 @@ function bindSurat() {
     const row = SR.rows.find(r=>String(r.id)===b.dataset.srId);
     if(!row) return;
     SR.cur = row.id;
-    if(admin()) SR.draft = srRowToDraft(row);
+    if(admin()) {SR.draft = srRowToDraft(row); SR.formOpen = true; SR.dirty = false; SR.scroll = 0;}
     render();
   });
-  $('srNew')?.addEventListener('click',()=>{srNew();render();});
+  $('srNew')?.addEventListener('click',()=>{
+    // isian surat baru yang belum disimpan tidak dihapus saat pop up dibuka lagi
+    if(!(SR.cur==null&&SR.dirty)) {srNew(); SR.dirty = false;}
+    SR.formOpen = true; SR.scroll = 0; render();
+  });
   // Nama file unduhan: "Jenis - Perihal"
   const srPrintNamed = () => {
     const row = SR.rows.find(r=>String(r.id)===String(SR.cur));
@@ -500,6 +506,13 @@ function bindSurat() {
   });
   const form = $('srForm');
   if(!form) return;
+  const dlg = $('srFormDlg');
+  dlg.showModal();
+  dlg.scrollTop = SR.scroll||0;
+  dlg.onscroll = ()=>{SR.scroll = dlg.scrollTop;};
+  dlg.addEventListener('close',()=>{SR.formOpen = false; dlg.remove();});
+  $('srTutup').onclick = ()=>dlg.close();
+  form.addEventListener('input',()=>{SR.dirty = true;});
   for(const key of SR_FIELDS) {
     const el = $('sr_'+key);
     if(!el) continue;
