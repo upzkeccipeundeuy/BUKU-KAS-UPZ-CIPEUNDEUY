@@ -362,7 +362,7 @@ function srForm(d) {
     L('Tanggal surat','<input id="sr_tgl" type="date" max="9999-12-31" required value="'+srEsc(d.tgl)+'">')+
     L('Nomor surat (otomatis)','<input id="sr_no" readonly value="'+srEsc(d.no)+'">'+hint('Urut per bulan, mengikuti tanggal surat.'))+
     (SR_LAYOUT[j]||SR_LAYOUT[SR_JENIS[0]]).map(k=>F[k]()).join('')+
-    '<div class="sr-actions"><button type="button" id="srSave">Simpan Surat</button><button type="button" class="secondary" id="srPrint2">Cetak / PDF</button>'+(SR.cur!=null?'<button type="button" class="danger" id="srDel">Hapus</button>':'')+'</div></form>';
+    '<div class="sr-actions"><button type="button" id="srSave">Simpan Surat</button><button type="button" class="secondary" data-sr-preview>Pratinjau Surat</button>'+(SR.cur!=null?'<button type="button" class="danger" id="srDel">Hapus</button>':'')+'</div></form>';
 }
 const srTabs = () => '<div class="sr-tabs no-print" role="tablist">'+SR_MENU.map(n=>'<button type="button" role="tab" data-goto="'+srEsc(n)+'" aria-selected="'+(n===screen)+'" class="'+(n===screen?'on':'')+'">'+srEsc(n.replace('Surat ',''))+'</button>').join('')+'</div>';
 /* Warna tiap jenis surat (dipakai untuk label dan kartu ringkasan) */
@@ -399,8 +399,9 @@ function suratPage() {
   else if(row) {const d=srRowToDraft(row); paper = srPaper(d,row.detail?.ttd||srTtd(d));}
   const list = rows.length ? rows.map(r=>'<button type="button" class="sr-item'+(r.id===SR.cur?' on':'')+'" data-sr-id="'+srEsc(r.id)+'"><span><b>'+srEsc(r.perihal)+'</b><small>'+srEsc(r.nomor)+' · '+srTgl(r.tanggal)+'</small></span><span class="sr-tag">'+srEsc(String(r.jenis).replace('Surat ',''))+'</span></button>').join('') : emptyState('Belum ada '+srEsc(jn.toLowerCase()),adm?'Ketik surat pertama pada formulir di bawah.':'');
   return '<div class="surat-page">'+head+srTabs()+'<div class="sr-grid">'+
-    '<section class="panel no-print"><div class="toolbar"><h2>Daftar '+srEsc(jn)+'</h2>'+(adm?'<button type="button" id="srNew">+ Surat Baru</button>':'')+'</div><div class="sr-list">'+list+'</div>'+(adm?'<div class="toolbar"><h2>'+(SR.cur!=null?'Ubah Surat':'Ketik Surat Baru')+'</h2></div>'+srForm(SR.draft):'')+'</section>'+
-    '<section class="panel"><div class="toolbar no-print"><h2>Pratinjau Surat</h2><button type="button" class="secondary" id="srPrint">Cetak / PDF</button></div><div class="sr-stage"><div class="surat-paper" id="srPaper">'+(paper||emptyState('Pilih surat dari daftar'))+'</div></div></section>'+
+    '<section class="panel no-print"><div class="toolbar"><h2>Daftar '+srEsc(jn)+'</h2>'+(adm?'<button type="button" id="srNew">+ Surat Baru</button>':'')+'</div><div class="sr-list">'+list+'</div>'+(adm?'<div class="toolbar"><h2>'+(SR.cur!=null?'Ubah Surat':'Ketik Surat Baru')+'</h2></div>'+srForm(SR.draft):(row?'<div class="sr-actions"><button type="button" data-sr-preview>Pratinjau Surat</button></div>':''))+'</section>'+
+    /* Kertas sumber: tersembunyi di layar, dipakai untuk cetak dan jendela pratinjau */
+    '<div class="sr-source" aria-hidden="true"><div class="sr-stage"><div class="surat-paper" id="srPaper">'+paper+'</div></div></div>'+
     '</div></div>';
 }
 const srRefresh = () => {const el=$('srPaper'); if(el) el.innerHTML = srPaper(SR.draft,srTtd(SR.draft,srSavedTtd()));};
@@ -411,6 +412,64 @@ function srSetNo() {
 }
 function srBindRows() {
   document.querySelectorAll('tr[data-sr-go]').forEach(r=>r.onclick=()=>{SR.want=r.dataset.srWant; go(r.dataset.srGo);});
+}
+/* ---------- Jendela pratinjau: Cetak, Unduh, Tutup ---------- */
+const SR_PDF_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+function srLoadPdfLib() {
+  if(window.html2pdf) return Promise.resolve();
+  return new Promise((ok,gagal)=>{
+    const sc = document.createElement('script');
+    sc.src = SR_PDF_LIB; sc.onload = ok;
+    sc.onerror = ()=>{sc.remove(); gagal(Error('Pustaka PDF gagal dimuat. Periksa koneksi internet.'));};
+    document.head.appendChild(sc);
+  });
+}
+async function srDownload(d, btn) {
+  btn.disabled = true; btn.textContent = 'Menyiapkan…';
+  const root = document.documentElement, zoom = root.style.zoom;
+  try {
+    await srLoadPdfLib();
+    const box = document.createElement('div');
+    box.innerHTML = '<div class="surat-paper sr-pdf">'+$('srPaper').innerHTML+'</div>';
+    root.style.zoom = '1'; // zoom tampilan HP membuat hasil PDF bergeser
+    const nama = [d.jenis,d.hal].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,'-').trim() || 'Surat';
+    await html2pdf().set({
+      margin:[15,18], filename:nama+'.pdf', image:{type:'jpeg',quality:.95},
+      html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+      pagebreak:{mode:['css','legacy'],avoid:['tr','.sr-sign','.sr-ttd-r','.sr-meta','.sr-pk','.sr-cbi','p']}
+    }).from(box.firstChild).save();
+  } catch(error) {
+    toast(error.message||'Unduhan gagal. Gunakan Cetak lalu Simpan sebagai PDF.','error');
+  } finally {
+    root.style.zoom = zoom;
+    btn.disabled = false; btn.textContent = 'Unduh';
+  }
+}
+function srFitPreview() {
+  const dlg = $('srPrevDlg'); if(!dlg||!dlg.open) return;
+  const stage = dlg.querySelector('.sr-prev-body'), paper = stage.querySelector('.surat-paper');
+  paper.style.zoom = 1;
+  paper.style.zoom = Math.min(1,(stage.clientWidth-24)/paper.offsetWidth);
+}
+function srOpenPreview(d, cetak) {
+  let dlg = $('srPrevDlg');
+  if(!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'srPrevDlg'; dlg.setAttribute('aria-labelledby','srPrevTitle');
+    document.body.appendChild(dlg);
+    addEventListener('resize',srFitPreview);
+  }
+  dlg.innerHTML = '<div class="sr-prev-head"><h2 id="srPrevTitle">Pratinjau Surat</h2><div class="sr-prev-btns">'+
+    '<button type="button" data-a="cetak">Cetak</button><button type="button" class="secondary" data-a="unduh">Unduh</button>'+
+    '<button type="button" class="secondary" data-a="tutup">Tutup</button></div></div>'+
+    '<div class="sr-prev-body"><div class="surat-paper">'+$('srPaper').innerHTML+'</div></div>';
+  dlg.querySelector('[data-a="cetak"]').onclick = cetak;
+  dlg.querySelector('[data-a="unduh"]').onclick = e=>srDownload(d,e.currentTarget);
+  dlg.querySelector('[data-a="tutup"]').onclick = ()=>dlg.close();
+  dlg.showModal();
+  dlg.querySelector('.sr-prev-body').scrollTop = 0;
+  srFitPreview();
 }
 function bindSurat() {
   srBindRows();
@@ -426,7 +485,6 @@ function bindSurat() {
     SR.cur = row.id;
     if(admin()) SR.draft = srRowToDraft(row);
     render();
-    $('srPaper')?.scrollIntoView({block:'nearest'});
   });
   $('srNew')?.addEventListener('click',()=>{srNew();render();});
   // Nama file unduhan: "Jenis - Perihal"
@@ -435,8 +493,11 @@ function bindSurat() {
     const d = SR.draft || (row ? srRowToDraft(row) : null);
     printNamed(d&&d.jenis, d&&d.hal);
   };
-  $('srPrint')?.addEventListener('click',srPrintNamed);
-  $('srPrint2')?.addEventListener('click',srPrintNamed);
+  document.querySelectorAll('[data-sr-preview]').forEach(b=>b.onclick=()=>{
+    const row = SR.rows.find(r=>String(r.id)===String(SR.cur));
+    const d = SR.draft || (row ? srRowToDraft(row) : null);
+    srOpenPreview(d, srPrintNamed);
+  });
   const form = $('srForm');
   if(!form) return;
   for(const key of SR_FIELDS) {

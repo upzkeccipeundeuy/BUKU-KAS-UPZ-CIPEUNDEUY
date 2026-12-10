@@ -1729,3 +1729,21 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
     box-shadow: none !important;
   }
 }
+
+/* ---------- Surat: jendela pratinjau ---------- */
+@media screen{
+  .surat-page .sr-source{display:none}
+  .surat-page .sr-grid{grid-template-columns:minmax(0,1fr)}
+  #srPrevDlg[open]{display:flex;flex-direction:column;width:min(900px,calc(100% - 20px));max-width:none;height:92dvh;max-height:92dvh;padding:0;border:0;border-radius:16px;overflow:hidden;background:#fff}
+  #srPrevDlg::backdrop{background:#0b2119a8}
+  .sr-prev-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .sr-prev-head h2{margin:0;font-size:18px}
+  .sr-prev-btns{display:flex;gap:8px}
+  .sr-prev-body{flex:1;min-height:0;overflow:auto;background:#dfe8e3;padding:12px}
+  #srPrevDlg .surat-paper{width:210mm;min-width:210mm;max-width:210mm;min-height:297mm;padding:20mm;margin:0 auto}
+}
+@media screen and (max-width:900px){#srPrevDlg[open]{height:calc(92dvh / var(--ui-zoom-hp));max-height:calc(92dvh / var(--ui-zoom-hp))}}
+@media screen and (max-width:480px){.sr-prev-btns{width:100%}.sr-prev-btns button{flex:1}}
+/* Kertas untuk file unduhan PDF (lebar isi = A4 dikurangi margin) */
+.surat-paper.sr-pdf{width:174mm;min-width:0;max-width:174mm;min-height:0;margin:0;padding:0;border:0;box-shadow:none}
+.surat-paper table:not(.sr-rinci) tr{background:transparent!important}
