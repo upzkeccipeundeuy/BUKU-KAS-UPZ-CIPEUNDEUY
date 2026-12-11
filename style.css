@@ -1870,3 +1870,28 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
 .pager small{display:block;font-weight:400;color:var(--muted)}
 .pager button{flex:0 1 auto;width:auto!important;min-width:0;min-height:42px;padding-left:12px;padding-right:12px}
 .pager button:disabled{opacity:.4;cursor:default}
+
+/* === Cetak Laporan BKU: A4 potrait === */
+@page bkulap{size:A4 portrait;margin:12mm}
+@media print{
+  .bku-report{page:bkulap;font-size:9pt}
+  .bku-report .letterhead.has-logo{grid-template-columns:24mm minmax(0,1fr);gap:4mm}
+  .bku-report .letterhead>div{padding-right:24mm}
+  .bku-report .letterhead strong{font-size:12pt}
+  .bku-report .letter-contact{font-size:8pt}
+  .bku-report .report-title h1{font-size:12.5pt}
+  .bku-report table{font-size:6.5pt!important}
+  .bku-report th,.bku-report td{padding:1.2mm 1mm!important}
+  .bku-report td.money{font-size:6.3pt!important;white-space:nowrap}
+  .bku-report table:has(td.report-sequence) th:nth-child(1),.bku-report table:has(td.report-sequence) td:nth-child(1){width:5%}
+  .bku-report table:has(td.report-sequence) th:nth-child(2),.bku-report table:has(td.report-sequence) td:nth-child(2){width:13%}
+  .bku-report table:has(td.report-sequence) th:nth-child(3),.bku-report table:has(td.report-sequence) td:nth-child(3){width:12%}
+  .bku-report table:has(td.report-sequence) th:nth-child(4),.bku-report table:has(td.report-sequence) td:nth-child(4){width:10%}
+  .bku-report table:has(td.report-sequence) th:nth-child(5),.bku-report table:has(td.report-sequence) td:nth-child(5){width:9.5%}
+  .bku-report table:has(td.report-sequence) th:nth-child(6),.bku-report table:has(td.report-sequence) td:nth-child(6){width:17%}
+  .bku-report table:has(td.report-sequence) th:nth-child(7),.bku-report table:has(td.report-sequence) td:nth-child(7){width:11.5%}
+  .bku-report table:has(td.report-sequence) th:nth-child(8),.bku-report table:has(td.report-sequence) td:nth-child(8),.bku-report table:has(td.report-sequence) th:nth-child(9),.bku-report table:has(td.report-sequence) td:nth-child(9){width:11%}
+  .bku-report table:not(:has(td.report-sequence)) th:nth-child(1),.bku-report table:not(:has(td.report-sequence)) td:nth-child(1){width:40%;text-align:left}
+  .bku-report table:not(:has(td.report-sequence)) th:nth-child(n+2),.bku-report table:not(:has(td.report-sequence)) td:nth-child(n+2){width:20%}
+  .bku-report .report-totals,.bku-report .report-totals dt,.bku-report .report-totals dd{font-size:8.5pt}
+}

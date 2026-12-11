@@ -58,7 +58,7 @@ function reportPage() {
   const data=summary.filter(row=>row.bulan.startsWith(prefix));
   const list=rows.filter(row=>row.tanggal.startsWith(prefix));
   const info=profile.identitas;
-  const logo=profileImage(info.foto);
+  const logo=document.getElementById('brandLogo')?.getAttribute('src')||profileImage(info.foto)||'logo-baznas.png';
   const officer=role=>profileOfficer(role);
   const hasData=!loading&&!failure;
   const opening=hasData?openingBalance(startDate):null;
