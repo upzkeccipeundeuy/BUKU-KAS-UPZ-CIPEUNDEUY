@@ -96,27 +96,27 @@ header.app-header{
 /* 4. Tabel sederhana jadi kartu di HP (kelas rt-cards ditambah oleh ui-polish.js) */
 @media screen and (max-width:640px){
   .scroll:has(>table.rt-cards),.sr-tablewrap:has(>table.rt-cards){border:0;background:transparent;overflow:visible;padding:0}
-  table.rt-cards,table.rt-cards tbody{display:block;min-width:0!important;width:100%;white-space:normal}
-  table.rt-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  table.rt-cards tr{display:grid;gap:6px;margin:0 0 10px;padding:12px 14px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px}
-  table.rt-cards td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0;border:0;text-align:right;font-size:13px;overflow-wrap:anywhere}
-  table.rt-cards td::before{content:attr(data-label);flex:none;color:var(--muted);font-weight:600;text-align:left}
-  table.rt-cards td:not([data-label]){justify-content:flex-end}
-  table.rt-cards td:not([data-label])::before{content:none}
-  table.rt-cards td:empty{display:none}
+  table.rt-cards,table.rt-cards>tbody{display:block;min-width:0!important;width:100%;white-space:normal}
+  table.rt-cards>thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  table.rt-cards>tbody>tr,table.rt-cards>tfoot>tr{display:grid;gap:6px;margin:0 0 10px;padding:12px 14px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:14px}
+  table.rt-cards>tbody>tr>td,table.rt-cards>tfoot>tr>td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0;border:0;text-align:right;font-size:13px;overflow-wrap:anywhere}
+  table.rt-cards>tbody>tr>td::before,table.rt-cards>tfoot>tr>td::before{content:attr(data-label);flex:none;color:var(--muted);font-weight:600;text-align:left}
+  table.rt-cards>tbody>tr>td:not([data-label]),table.rt-cards>tfoot>tr>td:not([data-label]){justify-content:flex-end}
+  table.rt-cards>tbody>tr>td:not([data-label])::before,table.rt-cards>tfoot>tr>td:not([data-label])::before{content:none}
+  table.rt-cards>tbody>tr>td:empty,table.rt-cards>tfoot>tr>td:empty{display:none}
 }
 
 /* 4b. Baris JUMLAH (tfoot) pada kartu HP: kartu total hijau dengan label tiap angka */
 @media screen and (max-width:640px){
-  table.rt-cards tfoot{display:block}
-  table.rt-cards tr.rt-total{margin:4px 0 12px;padding:14px 16px;gap:7px;border:0;color:#fff;
+  table.rt-cards>tfoot{display:block}
+  table.rt-cards>tfoot>tr.rt-total{margin:4px 0 12px;padding:14px 16px;gap:7px;border:0;color:#fff;
     background:linear-gradient(135deg,#0f3a2a,#1b6045);box-shadow:0 8px 20px rgba(16,56,42,.2)}
-  table.rt-cards tr.rt-total td{color:#fff;font-size:13px;font-weight:650;border:0;background:transparent!important;box-shadow:none}
-  table.rt-cards tr.rt-total td::before{color:#bfdccd;font-weight:500}
-  table.rt-cards tr.rt-total td.rt-total-title{justify-content:flex-start;text-align:left;margin-bottom:2px;padding-bottom:8px;
+  table.rt-cards>tfoot>tr.rt-total>td{color:#fff;font-size:13px;font-weight:650;border:0;background:transparent!important;box-shadow:none}
+  table.rt-cards>tfoot>tr.rt-total>td::before{color:#bfdccd;font-weight:500}
+  table.rt-cards>tfoot>tr.rt-total>td.rt-total-title{justify-content:flex-start;text-align:left;margin-bottom:2px;padding-bottom:8px;
     border-bottom:1px solid rgba(255,255,255,.22);font-size:12.5px;font-weight:800;letter-spacing:.08em;color:#e3c777}
-  table.rt-cards tr.rt-total td.ph-strong{margin-top:4px;padding-top:9px;border-top:1px solid rgba(255,255,255,.22);font-size:17px;font-weight:800;color:#fff}
-  table.rt-cards tr.rt-total td.ph-strong::before{font-size:13px;color:#e3c777;font-weight:700}
+  table.rt-cards>tfoot>tr.rt-total>td.ph-strong{margin-top:4px;padding-top:9px;border-top:1px solid rgba(255,255,255,.22);font-size:17px;font-weight:800;color:#fff}
+  table.rt-cards>tfoot>tr.rt-total>td.ph-strong::before{font-size:13px;color:#e3c777;font-weight:700}
 }
 
 /* 5. Dialog: tombol Simpan/Batal selalu terlihat di bawah */

@@ -11,3 +11,107 @@
 .ad-cred dt{font-weight:600;color:var(--muted,#5b6b63)}
 .ad-cred dd{margin:0;word-break:break-all}
 .ad-cred code{font-size:1.05rem;font-weight:700;letter-spacing:.04em;user-select:all}
+
+/* ---------- Perapian tampilan panel admin UPZ Desa ---------- */
+/* Halaman tidak boleh melebar melebihi layar (kolom grid 1fr bisa "meledak" oleh isi yang lebar) */
+@media(max-width:900px){
+  body{grid-template-columns:minmax(0,1fr)}
+  main,.layout,#page,.ud-panel{min-width:0;max-width:100%}
+  .ud-panel{overflow-x:clip}
+}
+.ud-empty{color:#9aaba2}
+.ud-addr{display:block;font-size:.85em;font-weight:400}
+
+/* Baris rincian (di bawah tiap desa): layar lebar */
+.ud-detail-row>td{padding:0!important;background:#f6faf7!important;border-top:0}
+.ud-detail-year{padding:14px 16px 16px;text-align:left}
+.ud-detail-year+.ud-detail-year{border-top:1px dashed #cfdcd5}
+.ud-detail-year h4{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 10px;font-size:15px;color:#123c2d}
+.ud-detail-year h4 span{padding:3px 10px;border-radius:999px;background:#e3f4ea;color:#176b4a;font-size:12px;font-weight:700}
+.ud-detail-empty{margin:0;padding:14px 16px}
+.ud-detail-table{width:100%;min-width:900px;font-size:13px;background:#fff}
+.ud-detail-table th,.ud-detail-table td{padding:8px 10px;border:1px solid #dbe6e0;text-align:center;white-space:nowrap}
+.ud-detail-table th{white-space:normal;line-height:1.25;background:#e9f2ed;color:#24493b}
+.ud-detail-table td.ud-nm,.ud-detail-table td.ud-al{text-align:left;white-space:normal;min-width:130px}
+.ud-detail-table td.num{text-align:right}
+.ud-detail-table td.ud-zero{color:#9aaba2}
+.ud-detail-table tfoot td{background:#f0f6f2;font-weight:700}
+.ud-detail-table tfoot td.ud-tt{text-align:left}
+.ud-toggle-detail{white-space:nowrap}
+
+/* HP: tiap desa jadi satu kartu rapi */
+@media screen and (max-width:640px){
+  .ud-panel .toolbar{width:100%}
+  .ud-panel .toolbar .ph-tools{width:100%}
+  .ud-panel .toolbar .ph-tools>button{flex:1 1 100%}
+
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row{grid-template-columns:1fr 1fr;gap:8px 10px;padding:14px 16px;border-color:#cfe0d6;box-shadow:0 2px 10px #153b2b0d}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row.is-open{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-color:#9fc9b3}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td{grid-column:1/-1;font-size:13.5px;line-height:1.35}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td>*{min-width:0}
+  /* nomor + nama desa jadi judul kartu */
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td.ud-no{display:none}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td.ph-name{display:block;text-align:left;padding:0 0 10px;margin-bottom:2px;border-bottom:1px solid #e3ece7;min-width:0}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td.ph-name::before{content:none}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td.ph-name strong{display:block;font-size:17px;line-height:1.25;color:#123c2d;letter-spacing:-.01em}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td.ph-name .ud-addr{margin-top:2px;font-size:13px}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td:not(.ph-name):not(.ud-act)>span,
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td:not(.ph-name):not(.ud-act){font-weight:600;color:#1d3a2f}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td:not(.ph-name):not(.ud-act)::before{font-weight:500;color:var(--muted,#63766d)}
+  /* tombol aksi: lebar penuh, sejajar */
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td.ud-act{grid-column:auto;display:flex;gap:8px;justify-content:stretch;padding-top:6px;border-top:1px solid #e3ece7}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td.ud-act::before{content:none}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td.ud-act button{flex:1;min-height:42px;padding:9px 10px;font-size:14px}
+  .ud-panel table.rt-cards>tbody>tr.ud-desa-row>td.ud-act-detail:last-child{grid-column:1/-1}
+
+  /* baris rincian menyatu di bawah kartu desa */
+  .ud-panel table.rt-cards>tbody>tr.ud-detail-row{display:block;margin:0 0 12px;padding:0;background:#f6faf7;border:1px solid #9fc9b3;border-top:0;border-radius:0 0 14px 14px;overflow:hidden}
+  .ud-panel table.rt-cards>tbody>tr.ud-detail-row>td{display:block;padding:0;text-align:left}
+  .ud-detail-year{padding:12px 12px 14px}
+  .ud-detail-scroll{border:0!important;background:transparent!important;overflow:visible!important;padding:0!important}
+  .ud-detail-table{display:block;min-width:0;width:100%;background:transparent}
+  .ud-detail-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .ud-detail-table tbody,.ud-detail-table tfoot{display:block}
+  .ud-detail-table tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:0 0 8px;padding:11px 12px;background:#fff;border:1px solid #dce7e1;border-radius:12px}
+  .ud-detail-table td{display:flex;flex-direction:column;gap:1px;padding:0;border:0;text-align:left;font-size:13px;min-width:0;overflow-wrap:anywhere;white-space:normal}
+  .ud-detail-table td::before{content:attr(data-label);font-size:11px;font-weight:600;color:#63766d}
+  #page .ud-detail-table td.num{text-align:left;font-variant-numeric:tabular-nums;font-weight:650}
+  #page .ud-detail-table td{background:transparent;border:0}
+  .ud-detail-table td.ud-no{display:none}
+  .ud-detail-table td.ud-nm,.ud-detail-table td.ud-al{grid-column:1/-1}
+  .ud-detail-table td.ud-nm{font-size:14.5px;font-weight:700;color:#123c2d;padding-bottom:6px;border-bottom:1px solid #edf1ee}
+  .ud-detail-table td.ud-nm::before,.ud-detail-table td.ud-al::before{content:none}
+  .ud-detail-table td.ud-al{color:#63766d;margin-top:-2px}
+  .ud-detail-table td.ud-al.ud-zero{display:none}
+  /* nilai nol disembunyikan agar kartu ringkas */
+  .ud-detail-table tbody td.ud-zero{display:none}
+  .ud-detail-table td.ud-sum{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:baseline;margin-top:4px;padding-top:8px;border-top:1px dashed #cfdcd5;font-size:15px;color:#176b4a}
+  .ud-detail-table td.ud-sum::before{font-size:12.5px}
+  /* total tahun */
+  .ud-detail-table tfoot tr{background:linear-gradient(135deg,#0f3a2a,#1b6045);border:0;color:#fff;box-shadow:0 6px 16px rgba(16,56,42,.18)}
+  #page .ud-detail-table tfoot td{color:#fff;background:transparent}
+  .ud-detail-table tfoot td::before{color:#bfdccd}
+  .ud-detail-table tfoot td.ud-tt{grid-column:1/-1;display:block;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.22);font-size:12.5px;font-weight:800;letter-spacing:.08em;color:#e3c777}
+  .ud-detail-table tfoot td.ud-tt::before{content:none}
+  .ud-detail-table tfoot td.ud-zero{display:none}
+  .ud-detail-table tfoot td.ud-sum{border-top-color:rgba(255,255,255,.22);color:#fff}
+  .ud-detail-table tfoot td.ud-sum::before{color:#e3c777}
+}
+
+/* HP: toolbar filter & tombol di halaman Perhimpunan / Pendistribusian / Rekap */
+@media screen and (max-width:640px){
+  .ud-panel>.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:end;justify-content:stretch}
+  .ud-panel>.toolbar>.ph-year{flex-direction:column;align-items:stretch;gap:4px;font-size:12.5px;font-weight:600;color:#344f43;min-width:0}
+  .ud-panel>.toolbar>.ph-year select,.ud-panel>.toolbar>.ph-year input{width:100%;min-width:0}
+  .ud-panel>.toolbar>.ph-year:has(#udDesaSel),.ud-panel>.toolbar>.ph-year:has(#udKades){grid-column:1/-1}
+  .ud-panel>.toolbar>.ph-year:has(#udYear){order:1}
+  .ud-panel>.toolbar>.ph-year:has(#udDate){order:2}
+  .ud-panel>.toolbar>.ph-year:has(#udKades),.ud-panel>.toolbar>.ph-year:has(#udMunfiq){order:3}
+  .ud-panel>.toolbar>.ph-tools{order:9}
+  .ud-panel>.toolbar>.ud-desa-fixed{grid-column:1/-1;order:0;flex-direction:column;gap:2px}
+  .ud-panel>.toolbar>.ud-desa-fixed strong{padding:0;font-size:1.05rem}
+  .ud-panel>.toolbar>.ph-tools{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ud-panel>.toolbar>.ph-tools>button{width:100%;min-height:42px;padding:9px 8px;font-size:13.5px}
+  .ud-panel>.toolbar>.ph-tools>button[data-ud^="add"]{grid-column:1/-1;order:-1}
+  .ud-panel>.toolbar>.ph-tools>#udPrint{grid-column:1/-1}
+}
