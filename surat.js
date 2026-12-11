@@ -120,7 +120,7 @@ const srSavedTtd = () => SR.rows.find(r=>r.id===SR.cur)?.detail?.ttd;
 /* ---------- Tampilan kertas surat (dipakai untuk pratinjau dan cetak) ---------- */
 function srKop() {
   // Kop surat berupa gambar resmi (sudah memuat logo, nama UPZ, alamat, kontak, dan garis ganda)
-  return '<div class="sr-kop sr-kop-img"><img src="kop-surat.png?v=3" alt="Kop surat BAZNAS Kabupaten Subang — UPZ Kecamatan Cipeundeuy"></div>';
+  return '<div class="sr-kop sr-kop-img"><img src="kop-surat.png?v=4" alt="Kop surat BAZNAS Kabupaten Subang — UPZ Kecamatan Cipeundeuy"></div>';
 }
 const srLines = s => String(s||'').split('\n').filter(x=>x.trim());
 function srParas(text) {
@@ -436,7 +436,7 @@ async function srDownload(d, btn) {
     root.style.zoom = '1'; // zoom tampilan HP membuat hasil PDF bergeser
     const nama = [d.jenis,d.hal].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,'-').trim() || 'Surat';
     await html2pdf().set({
-      margin:[6,18,15,18], filename:nama+'.pdf', image:{type:'jpeg',quality:.95},
+      margin:[6,20,15,20], filename:nama+'.pdf', image:{type:'jpeg',quality:.95},
       html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0},
       jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
       pagebreak:{mode:['css','legacy'],avoid:['tr','.sr-sign','.sr-ttd-r','.sr-meta','.sr-pk','.sr-cbi','p']}
@@ -452,7 +452,11 @@ function srFitPreview() {
   const dlg = $('srPrevDlg'); if(!dlg||!dlg.open) return;
   const stage = dlg.querySelector('.sr-prev-body'), paper = stage.querySelector('.surat-paper');
   paper.style.zoom = 1;
-  paper.style.zoom = Math.min(1,(stage.clientWidth-24)/paper.offsetWidth);
+  // Satu lembar A4 penuh (210 x 297 mm) selalu terlihat utuh: skala mengikuti lebar DAN tinggi area pratinjau
+  const a4h = 297*96/25.4, pad = 24;
+  const skalaW = (stage.clientWidth-pad-2)/paper.offsetWidth;
+  const skalaH = (stage.clientHeight-pad-2)/Math.min(a4h, paper.offsetHeight);
+  paper.style.zoom = Math.min(1, skalaW, skalaH);
 }
 function srOpenPreview(d, cetak) {
   let dlg = $('srPrevDlg');

@@ -1765,3 +1765,23 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
 /* Kop surat lebih dekat ke tepi atas kertas: ruang kosong atas pada gambar dipangkas, margin atas layar/cetak/PDF diperkecil */
 @media screen{.surat-page .surat-paper{padding-top:5mm!important}}
 @media print{@page srsurat{size:A4 portrait;margin:6mm 18mm 15mm}}
+
+/* ---------- Kop dekat tepi atas + margin kiri-kanan seragam (20 mm) di semua surat ---------- */
+@media screen{
+  #srPrevDlg .surat-paper{padding:5mm 20mm 20mm!important}
+  .surat-page .surat-paper{padding:5mm 20mm 20mm!important}
+}
+.surat-paper.sr-pdf{width:170mm!important;max-width:170mm!important;padding:0!important}
+@media print{
+  @page srsurat{size:A4 portrait;margin:6mm 20mm 15mm}
+}
+/* Tabel Hari/Tanggal-Waktu-Tempat tidak boleh melebihi kolom isi */
+.surat-paper .sr-tg2{table-layout:fixed;width:100%}
+.surat-paper .sr-tg2 td.l{width:32%}
+.surat-paper .sr-tg2 td.c{width:4%}
+.surat-paper .sr-tg2 td{overflow-wrap:anywhere}
+.surat-paper .sr-tg td.v{overflow-wrap:anywhere}
+
+/* Pratinjau surat: satu lembar A4 penuh, rata tengah, tanpa gulir samping */
+#srPrevDlg .sr-prev-body{overflow-x:hidden;display:flex;justify-content:center;align-items:flex-start}
+#srPrevDlg .surat-paper{flex:none;margin:0 auto!important;min-height:297mm;box-shadow:0 4px 18px #0004}
