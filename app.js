@@ -912,7 +912,7 @@ function render() {
   $('transactionSearch')?.addEventListener('change',e=>{transactionSearch=e.target.value;render();});
   $('transactionCategory')?.addEventListener('change',e=>{transactionCategory=e.target.value;render();});
   $('all')?.addEventListener('click',()=>{month='';render();});
-  $('print')?.addEventListener('click',()=>printNamed(...reportPrintName()));
+  $('print')?.addEventListener('click',()=>kecOpenPreviewPotret(...reportPrintName()));
   $('phYear')?.addEventListener('change',e=>{phState[screen].year=e.target.value;render();});
   $('phAdd')?.addEventListener('click',()=>editPh());
   $('phPrint')?.addEventListener('click',()=>{
