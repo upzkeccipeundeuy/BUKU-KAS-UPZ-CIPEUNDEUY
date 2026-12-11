@@ -108,7 +108,8 @@ function menuLists() {
       ['Data UPZ Desa','Data UPZ Desa','Identitas UPZ desa dan kelurahan','Data UPZ Desa'],
       ['Perhimpunan Desa','Perhimpunan','Dana zakat yang dikumpulkan','Perhimpunan Desa'],
       ['Pendistribusian Desa','Pendistribusian','Dana zakat yang disalurkan','Pendistribusian Desa'],
-      ['Rekap Laporan Desa','Rekap Laporan','Rekap laporan per desa','Rekap Laporan Desa']]},
+      ['Rekap Laporan Desa','Rekap Laporan','Rekap laporan per desa','Rekap Laporan Desa'],
+      ...(admin()?[['Akun Admin Desa','Akun Admin Desa','Buat dan kelola akun admin desa','Akun Admin Desa']]:[])]},
     upzkec:{title:'UPZ Kecamatan',desc:'Data dan laporan UPZ tingkat kecamatan.',group:upzkecGroup,first:'Perhimpunan',items:[
       ['Perhimpunan','Perhimpunan','Dana zakat yang dikumpulkan','Perhimpunan'],
       ['Pendistribusian','Pendistribusian','Dana zakat yang disalurkan','Pendistribusian'],
@@ -133,6 +134,7 @@ function menuBack(name) {
 }
 ICON['Pendistribusian Desa'] = ICON.Pendistribusian;
 ICON['Rekap Laporan Desa'] = ICON['Rekap Laporan'];
+ICON['Akun Admin Desa'] = '<circle cx="9" cy="8.500" r="3.200"/><path d="M3.500 19.500c0-3 2.500-5 5.500-5s5.500 2 5.500 5"/><path d="M17.500 8v6M14.500 11h6"/>';
 ICON.Surat = '<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7.5 8 6 8-6"/>';
 
 /* ---------- Perhimpunan (pengumpulan per UPZ desa/kelurahan) ---------- */
@@ -160,6 +162,11 @@ const PH_SUM = ['jumlah_jiwa','zakat_fitrah','beras_kg','bis_ramadhan','zakat_ma
 const phJumlah = r => PH_MONEY.reduce((sum,key)=>sum+Number(r[key]||0),0);
 let screen = 'Dashboard', month = '', dashboardYear = today().slice(0,4), transactionSearch = '', transactionCategory = '', rows = [], summary = [], session, simulated = false, loading = true, failure = '', generation = 0;
 const admin = () => simulated || session?.user?.id === ADMIN;
+/* Admin UPZ Desa: akun dibuat admin kecamatan, tertaut ke satu desa lewat tabel upz_desa_admin.
+   admin() tetap hanya untuk admin kecamatan (dan demo); admin desa memakai desaMode(). */
+let desaAdmin = null;
+const desaMode = () => !!desaAdmin && !!session && !simulated && session.user?.id === desaAdmin.userId;
+const loggedIn = () => admin() || desaMode();
 const demoReceiptCounters = new Map();
 
 function demoReceipt(date, existing) {
@@ -233,6 +240,8 @@ async function refresh() {
 
 function go(name) {
   if(name==='Surat') name='Daftar Surat';
+  // admin desa hanya boleh membuka menu UPZ Desa (dan bukan halaman kelola akun)
+  if(desaMode() && (name==='Akun Admin Desa' || !(udGroup.includes(name) || name==='Menu:ud'))) name='Data UPZ Desa';
   if(String(name).startsWith('Menu:')) window.scrollTo(0,0);
   screen=name;
   loadPrivateContacts();
@@ -244,7 +253,7 @@ function go(name) {
   if(suratGroup.includes(name)) {loadProfile();loadSurat();}
   else if(name==='Profil'||name==='Cetak Laporan') loadProfile();
   else if(PH_KINDS[name]) loadPh(name);
-  else if(udGroup.includes(name)) loadUd();
+  else if(udGroup.includes(name)) {loadUd(); if(name==='Akun Admin Desa') loadAd();}
   else if(rekapGroup.includes(name)) {loadPh('Pendistribusian');loadPh('Perhimpunan');loadRekapPct();}
   else render();
 }
@@ -809,13 +818,15 @@ function bkuTabs() {
 }
 
 function render() {
-  $('role').textContent = simulated?'Admin · Demo':admin()?'Administrator':'Akses Umum';
+  if(desaMode() && !(udGroup.includes(screen)||screen==='Menu:ud') || (desaMode() && screen==='Akun Admin Desa')) screen='Data UPZ Desa';
+  if(desaMode()) udOpen = true;
+  $('role').textContent = simulated?'Admin · Demo':admin()?'Administrator':desaMode()?'Admin UPZ Desa · '+desaAdmin.namaDesa:'Akses Umum';
   $('status').hidden = !failure&&!simulated;
   $('status').textContent = failure || (simulated?'Mode demo · Seluruh perubahan hanya berlaku selama halaman ini terbuka.':'');
   const navButton = (name,label,iconName,extra='')=>'<button type="button" data-page="'+name+'" class="'+(screen===name?'active':'')+extra+'" '+(screen===name?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+svgIcon(iconName)+'</span><span class="nav-label">'+label+'</span></button>';
   const menuKey = String(screen).startsWith('Menu:')?String(screen).slice(5):'';
   const inBku = bkuGroup.includes(screen)||menuKey==='bku';
-  $('nav').innerHTML = items.map(([name])=>{
+  $('nav').innerHTML = (desaMode()?items.filter(([n])=>n==='UPZ DESA'||n==='Login'):items).map(([name])=>{
     if(name==='Pemasukan'||name==='Pengeluaran'||name==='Cetak Laporan') return '';
     if(name==='Surat') {
       const inSr = suratGroup.includes(screen)||menuKey==='surat';
@@ -825,7 +836,7 @@ function render() {
     if(name==='UPZ DESA') {
       const inUd = udGroup.includes(screen)||menuKey==='ud';
       return '<button type="button" id="udParent" class="nav-parent'+(inUd?' in-group active':'')+(udOpen?' open':'')+'" '+(inUd?'aria-current="page" ':'')+'aria-expanded="'+udOpen+'" aria-controls="udSub"><span class="nav-icon" aria-hidden="true">'+svgIcon('UPZ DESA')+'</span><span class="nav-label"><span class="lbl-desk">UPZ Desa</span><span class="lbl-mob">UPZ Desa</span></span><span class="nav-chevron" aria-hidden="true"></span></button>'+
-        '<div class="nav-sub'+(udOpen?' show':'')+'" id="udSub">'+navButton('Data UPZ Desa','Data UPZ Desa','Data UPZ Desa')+navButton('Perhimpunan Desa','Perhimpunan','Perhimpunan Desa')+navButton('Pendistribusian Desa','Pendistribusian','Pendistribusian Desa')+navButton('Rekap Laporan Desa','Rekap Laporan','Rekap Laporan Desa')+'</div>';
+        '<div class="nav-sub'+(udOpen?' show':'')+'" id="udSub">'+navButton('Data UPZ Desa','Data UPZ Desa','Data UPZ Desa')+navButton('Perhimpunan Desa','Perhimpunan','Perhimpunan Desa')+navButton('Pendistribusian Desa','Pendistribusian','Pendistribusian Desa')+navButton('Rekap Laporan Desa','Rekap Laporan','Rekap Laporan Desa')+(admin()?navButton('Akun Admin Desa','Akun Admin Desa','Akun Admin Desa'):'')+'</div>';
     }
     if(name==='UPZ KEC') {
       const inUpzKec = upzkecGroup.includes(screen)||menuKey==='upzkec';
@@ -839,8 +850,8 @@ function render() {
         '<button type="button" data-page="BKU" class="'+(screen==='BKU'?'active':'')+'" '+(screen==='BKU'?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+svgIcon('BKU')+'</span><span class="nav-label"><span class="lbl-desk">Ringkasan</span><span class="lbl-mob">BKU</span></span></button>'+
         navButton('Pemasukan','Pemasukan','Pemasukan')+navButton('Pengeluaran','Pengeluaran','Pengeluaran')+navButton('Cetak Laporan','Cetak Laporan','Cetak Laporan')+'</div>';
     }
-    const label = name==='Login'&&admin()?'Keluar':name;
-    return navButton(name,label,name==='Login'&&admin()?'Keluar':name);
+    const label = name==='Login'&&loggedIn()?'Keluar':name;
+    return navButton(name,label,name==='Login'&&loggedIn()?'Keluar':name);
   }).join('');
   const data = summary.filter(r=>!month||r.bulan.startsWith(month));
   const list = rows.filter(r=>!month||r.tanggal.startsWith(month));
@@ -856,7 +867,7 @@ function render() {
   } else if(screen==='Login') {
     // Form login tampil sebagai pop up di atas Dashboard
     phDashEnsure();
-    content = dashboardPage()+'<dialog id="loginDlg" class="no-print" aria-label="Login Admin"><div class="login-shell"><div class="login-side login-hd"><div class="hd-brand"><img class="hd-logo" src="'+(document.getElementById('brandLogo')?.getAttribute('src')||'logo-baznas.png')+'" alt="" width="52" height="52"><div class="hd-id"><strong><span class="hd-l1">UNIT PENGUMPUL ZAKAT (UPZ)</span><span class="hd-l2">Kecamatan Cipeundeuy</span><span class="hd-l3">Kabupaten Subang</span></strong></div></div></div><section class="panel login"><h1>Login Admin</h1><p class="muted">Gunakan akun yang terdaftar di Supabase Auth.</p><form id="login"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label><div id="loginError" role="alert"></div><button>Masuk</button><button type="button" class="secondary" id="demo">Coba Admin Demo</button><button type="button" class="secondary" id="loginTutup">Tutup</button></form></section></div></dialog>';
+    content = dashboardPage()+'<dialog id="loginDlg" class="no-print" aria-label="Login Admin"><div class="login-shell"><div class="login-side login-hd"><div class="hd-brand"><img class="hd-logo" src="'+(document.getElementById('brandLogo')?.getAttribute('src')||'logo-baznas.png')+'" alt="" width="52" height="52"><div class="hd-id"><strong><span class="hd-l1">UNIT PENGUMPUL ZAKAT (UPZ)</span><span class="hd-l2">Kecamatan Cipeundeuy</span><span class="hd-l3">Kabupaten Subang</span></strong></div></div></div><section class="panel login"><h1>Login Admin</h1><p class="muted">Untuk admin kecamatan dan admin UPZ desa. Akun admin desa dibuat oleh admin kecamatan.</p><form id="login"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label><div id="loginError" role="alert"></div><button>Masuk</button><button type="button" class="secondary" id="demo">Coba Admin Demo</button><button type="button" class="secondary" id="loginTutup">Tutup</button></form></section></div></dialog>';
   } else if(suratGroup.includes(screen)) {
     content = suratPage();
   } else if(PH_KINDS[screen]) {
@@ -869,6 +880,8 @@ function render() {
     content = udPhPage('pd');
   } else if(screen==='Rekap Laporan Desa') {
     content = udRekapPage();
+  } else if(screen==='Akun Admin Desa') {
+    content = adPage();
   } else if(screen==='Form C2A') {
     content = rekapPage();
   } else if(screen==='Form C2B') {
@@ -921,6 +934,7 @@ function render() {
   if(screen==='Profil') bindProfile();
   if(suratGroup.includes(screen)) bindSurat();
   if(udGroup.includes(screen)) bindUd();
+  if(screen==='Akun Admin Desa') bindAd();
   if(screen==='Form C2A') bindRekap();
   if(screen==='Form C2B') bindRekapC2B();
   $('login')?.addEventListener('submit',login);
@@ -944,16 +958,36 @@ async function login(e) {
   e.preventDefault();
   const form = e.currentTarget;
   form.querySelector('button').disabled = true;
+  const keluar = token => api('/auth/v1/logout?scope=local',{method:'POST',token}).catch(()=>{});
   try {
     const credentials = Object.fromEntries(new FormData(form));
     const userSession = await api('/auth/v1/token?grant_type=password',{method:'POST',body:credentials});
-    if(userSession.user?.id!==ADMIN || screen!=='Login' || simulated) {
-      await api('/auth/v1/logout?scope=local',{method:'POST',token:userSession.access_token}).catch(()=>{});
-      throw Error('Akun ini tidak terdaftar sebagai admin BKU.');
+    if(screen!=='Login' || simulated) {await keluar(userSession.access_token); throw Error('Akun ini tidak terdaftar sebagai admin.');}
+    if(userSession.user?.id===ADMIN) {
+      desaAdmin = null; udReset();
+      session = userSession;
+      screen = 'Dashboard';
+      await refresh();
+      return;
     }
+    // bukan admin kecamatan: harus tertaut ke satu UPZ desa
+    const token = userSession.access_token, uid = userSession.user?.id;
+    let link, desa;
+    try {
+      link = (await api('/rest/v1/upz_desa_admin?select=upz_desa_id&user_id=eq.'+encodeURIComponent(uid),{token}))?.[0];
+      if(link) desa = (await api('/rest/v1/upz_desa?select=id,nama_desa&id=eq.'+encodeURIComponent(link.upz_desa_id),{token}))?.[0];
+    } catch(error) {
+      await keluar(token);
+      throw Error(/upz_desa_admin|schema cache|does not exist/i.test(error.message)?'Fitur admin desa belum aktif. Jalankan setup-admin-upz-desa-supabase.sql di Supabase SQL Editor.':error.message);
+    }
+    if(!link || !desa) {await keluar(token); throw Error('Akun ini tidak terdaftar sebagai admin.');}
+    udReset();
+    desaAdmin = {userId:uid,id:desa.id,namaDesa:desa.nama_desa};
     session = userSession;
-    screen = 'Dashboard';
+    UD.desaId = String(desa.id);
+    screen = 'Data UPZ Desa'; udOpen = true;
     await refresh();
+    loadUd();
   } catch(error) {
     if($('loginError')) $('loginError').textContent=error.message;
   } finally {form.querySelector('button').disabled=false;}
@@ -1162,9 +1196,11 @@ $('nav').addEventListener('click',event=>{
   }
   const button=event.target.closest('[data-page]');
   if(!button) return;
-  if(button.dataset.page==='Login'&&admin()) {
+  if(button.dataset.page==='Login'&&loggedIn()) {
     const token=session?.access_token;
     const wasDemo=simulated;
+    desaAdmin=null;
+    udReset();
     session=undefined;
     simulated=false;
     screen='Dashboard';

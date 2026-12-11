@@ -1,0 +1,13 @@
+/* Panel Admin UPZ Desa */
+.ud-desa-fixed{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:600;color:var(--muted,#5b6b63)}
+.ud-desa-fixed strong{font-size:1rem;color:var(--ink,#16231d);padding:9px 0}
+.ad-belum{margin:6px 0 14px}
+.ad-pw-row span{display:flex;gap:8px;align-items:stretch}
+.ad-pw-row input{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em}
+.ad-pw-row button{white-space:nowrap}
+.ad-check{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:8px;font-weight:500;font-size:.88rem}
+.ad-check input{width:auto;margin-top:3px}
+.ad-cred{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:14px 0 18px;padding:14px 16px;border:1px solid rgba(18,60,45,.18);border-radius:12px;background:rgba(18,60,45,.05)}
+.ad-cred dt{font-weight:600;color:var(--muted,#5b6b63)}
+.ad-cred dd{margin:0;word-break:break-all}
+.ad-cred code{font-size:1.05rem;font-weight:700;letter-spacing:.04em;user-select:all}

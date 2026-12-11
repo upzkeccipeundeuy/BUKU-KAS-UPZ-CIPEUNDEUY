@@ -1,7 +1,10 @@
 /* ---------- UPZ DESA: identitas UPZ desa/kelurahan + perhimpunan + cetak Form A1 (khusus admin) ---------- */
 const UD_SQL = 'setup-upz-desa-supabase.sql';
 const udYearNow = new Date().getFullYear();
-const udGroup = ['Data UPZ Desa','Perhimpunan Desa','Pendistribusian Desa','Rekap Laporan Desa'];
+const udGroup = ['Data UPZ Desa','Perhimpunan Desa','Pendistribusian Desa','Rekap Laporan Desa','Akun Admin Desa'];
+/* Hak ubah data UPZ desa: admin kecamatan (semua desa) atau admin desa (hanya desanya). Persentase rekap tetap khusus admin kecamatan. */
+const udCan = () => admin() || desaMode();
+const udMine = r => !desaMode() || String(r.upz_desa_id)===String(desaAdmin.id);
 const UD_RK_SQL = 'setup-upz-desa-rekap-supabase.sql';
 const UD_PD_SQL = 'setup-upz-desa-pendistribusian-supabase.sql';
 const UD_TABLE = {desa:'upz_desa',ph:'upz_desa_perhimpunan',pd:'upz_desa_pendistribusian'};
@@ -9,7 +12,7 @@ const UD_TXT = {
   ph:{crumb:'Perhimpunan',h1:'Perhimpunan UPZ Desa',desc:'Pengumpulan per UPZ DKM/RT/RW',form:'A1',title:'DATA PENGUMPULAN',group:'PENGUMPULAN',noun:'perhimpunan'},
   pd:{crumb:'Pendistribusian',h1:'Pendistribusian UPZ Desa',desc:'Pendistribusian per UPZ DKM/RT/RW',form:'B1',title:'DATA PENDISTRIBUSIAN',group:'PENDISTRIBUSIAN',noun:'pendistribusian'}
 };
-const udTabs = () => '<div class="bku-tabs menu-tabs no-print" role="tablist">'+[['Data UPZ Desa','Data UPZ Desa'],['Perhimpunan Desa','Perhimpunan'],['Pendistribusian Desa','Pendistribusian'],['Rekap Laporan Desa','Rekap Laporan']].map(([page,label])=>'<button type="button" role="tab" data-goto="'+page+'" aria-selected="'+(screen===page)+'" class="'+(screen===page?'on':'')+'">'+label+'</button>').join('')+'</div>';
+const udTabs = () => '<div class="bku-tabs menu-tabs no-print" role="tablist">'+[['Data UPZ Desa','Data UPZ Desa'],['Perhimpunan Desa','Perhimpunan'],['Pendistribusian Desa','Pendistribusian'],['Rekap Laporan Desa','Rekap Laporan'],...(admin()?[['Akun Admin Desa','Akun Admin Desa']]:[])].map(([page,label])=>'<button type="button" role="tab" data-goto="'+page+'" aria-selected="'+(screen===page)+'" class="'+(screen===page?'on':'')+'">'+label+'</button>').join('')+'</div>';
 const udRows = kind => kind==='desa' ? UD.desa : kind==='pd' ? UD.pd : UD.ph;
 const udSqlFile = msg => /pendistribusian/i.test(msg||'') ? UD_PD_SQL : UD_SQL;
 let udOpen = false;
@@ -26,26 +29,39 @@ const UD_DEMO = {
 };
 UD_DEMO.pd = UD_DEMO.ph.map(r=>({...r,zakat_fitrah:Math.round(r.zakat_fitrah*0.9),bis_ramadhan:Math.round(r.bis_ramadhan*0.9)}));
 const udN = v => angka.format(Number(v||0));
+function udReset() {
+  UD.gen++; UD.desa=[]; UD.ph=[]; UD.pd=[]; UD.desaId=''; UD.year=''; UD.kades=null; UD.munfiq=''; UD.failure=''; UD.pdFailure=''; UD.loading=false; UD.expandedDesa={};
+  UDR.pct=null; UDR.saved=null; AD.rows=[]; AD.failure='';
+}
 
 async function loadUd() {
   const stamp = ++UD.gen;
   UD.loading = true; UD.failure = ''; UD.pdFailure = ''; render();
+  let desa = [], ph = [], pd = [], failure = '', pdFailure = '';
   try {
-    if(simulated) {UD.desa=[...UD_DEMO.desa];UD.ph=[...UD_DEMO.ph];UD.pd=[...UD_DEMO.pd];}
+    if(simulated) {desa=[...UD_DEMO.desa];ph=[...UD_DEMO.ph];pd=[...UD_DEMO.pd];}
     else {
       const token = session?.access_token;
-      [UD.desa,UD.ph,UD.pd] = await Promise.all([
-        api('/rest/v1/upz_desa?select=*&order=nama_desa.asc&limit=1000',{token}),
-        api('/rest/v1/upz_desa_perhimpunan?select=*&order=tahun.desc,id.asc&limit=5000',{token}),
-        api('/rest/v1/upz_desa_pendistribusian?select=*&order=tahun.desc,id.asc&limit=5000',{token}).catch(e=>{UD.pdFailure=e.message;return [];}),
+      // admin desa: hanya minta data desanya sendiri (RLS di server juga membatasi)
+      const fd = desaMode() ? '&id=eq.'+encodeURIComponent(desaAdmin.id) : '';
+      const fk = desaMode() ? '&upz_desa_id=eq.'+encodeURIComponent(desaAdmin.id) : '';
+      [desa,ph,pd] = await Promise.all([
+        api('/rest/v1/upz_desa?select=*&order=nama_desa.asc&limit=1000'+fd,{token}),
+        api('/rest/v1/upz_desa_perhimpunan?select=*&order=tahun.desc,id.asc&limit=5000'+fk,{token}),
+        api('/rest/v1/upz_desa_pendistribusian?select=*&order=tahun.desc,id.asc&limit=5000'+fk,{token}).catch(e=>{pdFailure=e.message;return [];}),
         api('/rest/v1/upz_desa_rekap_persen?select=kunci,nilai',{token}).then(r=>{UDR.saved=(r||[]).find(x=>x.kunci==='c1')?.nilai||null;UDR.pct=null;UDR.failure='';}).catch(e=>{UDR.failure=/rekap_persen|schema cache|does not exist/i.test(e.message)?'Tabel upz_desa_rekap_persen belum dibuat. Jalankan '+UD_RK_SQL+' di Supabase SQL Editor.':e.message;})]);
     }
   } catch(error) {
-    if(stamp!==UD.gen) return;
-    UD.desa = []; UD.ph = []; UD.pd = []; UD.failure = error.message;
-  } finally {
-    if(stamp===UD.gen) {UD.loading=false;render();}
+    desa = []; ph = []; pd = []; failure = error.message;
   }
+  if(stamp!==UD.gen) return; // sudah ada pemuatan yang lebih baru, atau pengguna keluar
+  if(desaMode()) { // lapisan pengaman di klien
+    desa = desa.filter(d=>String(d.id)===String(desaAdmin.id));
+    ph = ph.filter(udMine); pd = pd.filter(udMine);
+    UD.desaId = String(desaAdmin.id);
+  }
+  UD.desa = desa; UD.ph = ph; UD.pd = pd; UD.failure = failure; UD.pdFailure = pdFailure;
+  UD.loading = false; render();
 }
 
 function udCurrent(kind='ph') {
@@ -117,12 +133,18 @@ function udDesaPage() {
           return `<div class="ud-detail-year"><h4>Tahun ${esc(y)} <span>${rows.length} UPZ DKM/RT/RW</span></h4><div class="scroll"><table class="ud-detail-table"><thead><tr><th>No</th><th>Nama UPZ DKM/RT/RW</th><th>Alamat</th><th>Jiwa</th><th>Zakat Fitrah</th><th>Beras (kg)</th><th>BIS Ramadhan</th><th>Zakat Mal</th><th>Infak Umum</th><th>Fidyah</th><th>Total</th></tr></thead><tbody>${rows.map((r,j)=>`<tr><td>${j+1}</td><td>${esc(r.nama_upz)}</td><td>${esc(r.alamat_kp||'')}</td><td>${udN(r.jumlah_jiwa)}</td><td>${udN(r.zakat_fitrah)}</td><td>${udN(r.beras_kg)}</td><td>${udN(r.bis_ramadhan)}</td><td>${udN(r.zakat_mal)}</td><td>${udN(r.infak_umum)}</td><td>${udN(r.fidyah)}</td><td><b>${udN(phJumlah(r))}</b></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">TOTAL ${esc(y)}</td><td>${udN(rows.reduce((sum,r)=>sum+Number(r.jumlah_jiwa||0),0))}</td><td>${udN(totals.zakat_fitrah)}</td><td>${udN(totals.beras_kg)}</td><td>${udN(totals.bis_ramadhan)}</td><td>${udN(totals.zakat_mal)}</td><td>${udN(totals.infak_umum)}</td><td>${udN(totals.fidyah)}</td><td>${udN(grand)}</td></tr></tfoot></table></div></div>`;
         }).join('') : `<p class="muted ud-detail-empty">Belum ada data perhimpunan untuk desa ini.</p>`;
       }
-      return `<tr><td>${i+1}</td><td class="ph-name"><strong>${esc(d.nama_desa)}</strong>${d.alamat?`<br><span class="muted">${esc(d.alamat)}</span>`:''}</td><td>${esc(d.kecamatan)}</td><td>${esc(d.kabupaten)}</td><td>${esc(d.nama_ketua)}</td><td>${esc(d.no_hp)}</td><td>${esc(d.nama_kades)}</td><td class="no-print"><button type="button" class="secondary ud-toggle-detail" data-ud-expand="${esc(d.id)}">${expanded?'▼ Tutup':'＋ Rincian'} <small>(${ph.length})</small></button></td>${admin()?`<td class="no-print ph-actions"><button type="button" class="secondary" data-ud="edit:desa:${esc(d.id)}">Edit</button> <button type="button" class="danger" data-ud="del:desa:${esc(d.id)}">Hapus</button></td>`:''}</tr>${expanded?`<tr class="ud-detail-row"><td colspan="${admin()?9:8}">${detail}</td></tr>`:''}`;
+      return `<tr><td>${i+1}</td><td class="ph-name"><strong>${esc(d.nama_desa)}</strong>${d.alamat?`<br><span class="muted">${esc(d.alamat)}</span>`:''}</td><td>${esc(d.kecamatan)}</td><td>${esc(d.kabupaten)}</td><td>${esc(d.nama_ketua)}</td><td>${esc(d.no_hp)}</td><td>${esc(d.nama_kades)}</td><td class="no-print"><button type="button" class="secondary ud-toggle-detail" data-ud-expand="${esc(d.id)}">${expanded?'▼ Tutup':'＋ Rincian'} <small>(${ph.length})</small></button></td>${udCan()?`<td class="no-print ph-actions"><button type="button" class="secondary" data-ud="edit:desa:${esc(d.id)}">Edit</button>${admin()?` <button type="button" class="danger" data-ud="del:desa:${esc(d.id)}">Hapus</button>`:''}</td>`:''}</tr>${expanded?`<tr class="ud-detail-row"><td colspan="${udCan()?9:8}">${detail}</td></tr>`:''}`;
     }).join('');
-    content = `<div class="scroll"><table class="ph-table"><thead><tr><th>No</th><th>Desa/Kelurahan</th><th>Kecamatan</th><th>Kabupaten</th><th>Ketua UPZ</th><th>Nomor Hp.</th><th>Kepala Desa / Lurah</th><th class="no-print">Perhimpunan</th>${admin()?'<th class="no-print">Aksi</th>':''}</tr></thead><tbody>${mainRows}</tbody></table></div>`;
+    content = `<div class="scroll"><table class="ph-table"><thead><tr><th>No</th><th>Desa/Kelurahan</th><th>Kecamatan</th><th>Kabupaten</th><th>Ketua UPZ</th><th>Nomor Hp.</th><th>Kepala Desa / Lurah</th><th class="no-print">Perhimpunan</th>${udCan()?'<th class="no-print">Aksi</th>':''}</tr></thead><tbody>${mainRows}</tbody></table></div>`;
   }
-  return `<section class="panel ud-panel">${udTabs()}<div class="ph-heading"><p class="crumb">UPZ DESA / Data UPZ Desa</p><h1>Data UPZ Desa</h1><p class="muted">Identitas UPZ desa/kelurahan${admin()?'.':' (hanya admin yang dapat mengubah).'} Klik rincian untuk melihat data perhimpunan per tahun.</p></div>`+
+  return `<section class="panel ud-panel">${udTabs()}<div class="ph-heading"><p class="crumb">UPZ DESA / Data UPZ Desa</p><h1>Data UPZ Desa</h1><p class="muted">Identitas UPZ desa/kelurahan${udCan()?'.':' (hanya admin yang dapat mengubah).'} Klik rincian untuk melihat data perhimpunan per tahun.</p></div>`+
     `${admin()?'<div class="toolbar no-print"><span class="ph-tools"><button type="button" data-ud="add:desa">Tambah UPZ Desa</button></span></div>':''}${content}</section>`;
+}
+
+/* Admin kecamatan memilih desa; admin desa hanya melihat nama desanya (tanpa pilihan). */
+function udDesaPicker(desa,opt) {
+  if(desaMode()) return `<span class="ph-year ud-desa-fixed">Desa/Kelurahan <strong>${esc(desa?desa.nama_desa:desaAdmin.namaDesa)}</strong></span>`;
+  return `<label class="ph-year">Desa/Kelurahan <select id="udDesaSel">${UD.desa.map(d=>opt(d.id,d.nama_desa,desa&&String(d.id)===String(desa.id))).join('')}</select></label>`;
 }
 
 function udPhPage(kind='ph') {
@@ -131,25 +153,25 @@ function udPhPage(kind='ph') {
   let content;
   if(UD.loading) content = skeletonRows(6);
   else if(UD.failure || (kind==='pd' && UD.pdFailure)) {const msg = UD.failure || UD.pdFailure; content = `<p class="empty" role="alert">Data ${T.noun} gagal dimuat. ${esc(msg)}${udSqlHint(msg)}</p>`;}
-  else if(!desa) content = emptyState('Belum ada UPZ Desa',admin()?'Isi dulu identitas di menu UPZ DESA › Data UPZ Desa.':'Data UPZ Desa belum tersedia.');
+  else if(!desa) content = emptyState('Belum ada UPZ Desa',admin()?'Isi dulu identitas di menu UPZ DESA › Data UPZ Desa.':desaMode()?'Data desa Anda tidak ditemukan. Hubungi admin kecamatan.':'Data UPZ Desa belum tersedia.');
   else {
     const rowsHtml = list.map((r,i)=>`<tr><td>${i+1}</td><td class="ph-name">${esc(r.nama_upz)}</td><td class="ph-left">${esc(r.alamat_kp)}</td><td>${esc(r.rt)}</td><td>${esc(r.rw)}</td><td class="money">${udN(r.jumlah_jiwa)}</td>`+
       ['zakat_fitrah','beras_kg','bis_ramadhan','zakat_mal','infak_umum','fidyah'].map(k=>`<td class="money">${udN(r[k])}</td>`).join('')+`<td class="money ph-strong">${udN(phJumlah(r))}</td>`+
-      (admin()?`<td class="no-print ph-actions"><button type="button" class="secondary" data-ud="edit:${kind}:${esc(r.id)}">Edit</button> <button type="button" class="danger" data-ud="del:${kind}:${esc(r.id)}">Hapus</button></td>`:'')+`</tr>`).join('');
-    const table = list.length ? `<div class="scroll no-print"><table class="ph-table"><thead><tr><th>No</th><th>Nama UPZ DKM/RT/RW</th><th>Kp/Dsn/Blok</th><th>RT</th><th>RW</th><th>Jiwa</th><th>Zakat Fitrah (Rp)</th><th>Beras (kg)</th><th>BIS Ramadhan</th><th>Zakat Mal</th><th>Infak Umum</th><th>Fidyah</th><th>Jumlah (Rp)</th>${admin()?'<th class="no-print">Aksi</th>':''}</tr></thead><tbody>${rowsHtml}</tbody>`+
-      `<tfoot><tr><td></td><td class="ph-name">JUMLAH RP.</td><td colspan="3"></td><td class="money">${udN(total.jumlah_jiwa)}</td>${['zakat_fitrah','beras_kg','bis_ramadhan','zakat_mal','infak_umum','fidyah'].map(k=>`<td class="money">${udN(total[k])}</td>`).join('')}<td class="money ph-strong">${udN(grand)}</td>${admin()?'<td class="no-print"></td>':''}</tr></tfoot></table></div>`
+      (udCan()?`<td class="no-print ph-actions"><button type="button" class="secondary" data-ud="edit:${kind}:${esc(r.id)}">Edit</button> <button type="button" class="danger" data-ud="del:${kind}:${esc(r.id)}">Hapus</button></td>`:'')+`</tr>`).join('');
+    const table = list.length ? `<div class="scroll no-print"><table class="ph-table"><thead><tr><th>No</th><th>Nama UPZ DKM/RT/RW</th><th>Kp/Dsn/Blok</th><th>RT</th><th>RW</th><th>Jiwa</th><th>Zakat Fitrah (Rp)</th><th>Beras (kg)</th><th>BIS Ramadhan</th><th>Zakat Mal</th><th>Infak Umum</th><th>Fidyah</th><th>Jumlah (Rp)</th>${udCan()?'<th class="no-print">Aksi</th>':''}</tr></thead><tbody>${rowsHtml}</tbody>`+
+      `<tfoot><tr><td></td><td class="ph-name">JUMLAH RP.</td><td colspan="3"></td><td class="money">${udN(total.jumlah_jiwa)}</td>${['zakat_fitrah','beras_kg','bis_ramadhan','zakat_mal','infak_umum','fidyah'].map(k=>`<td class="money">${udN(total[k])}</td>`).join('')}<td class="money ph-strong">${udN(grand)}</td>${udCan()?'<td class="no-print"></td>':''}</tr></tfoot></table></div>`
       : emptyState('Belum ada data '+T.noun,'Belum ada data untuk '+esc(desa.nama_desa)+' tahun '+esc(year)+'. Klik “Tambah UPZ DKM/RT/RW”.');
     content = table+`<h2 class="ud-sub no-print">Pratinjau cetak Form ${T.form}</h2><div class="ud-paper">${udPrintForm(c,kind)}</div>`;
   }
   const opt = (v,l,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(l)}</option>`;
   return `<section class="panel ph-panel ud-panel">${udTabs()}<div class="ph-heading"><p class="crumb">UPZ DESA / ${T.crumb}</p><h1>${T.h1}</h1><p class="muted">${T.desc} · Form ${T.form} Desa dan Kelurahan${desa?' · '+esc(desa.nama_desa)+' · Tahun '+esc(year):''}</p></div>`+
-    `<div class="toolbar no-print"><label class="ph-year">Desa/Kelurahan <select id="udDesaSel">${UD.desa.map(d=>opt(d.id,d.nama_desa,desa&&String(d.id)===String(desa.id))).join('')}</select></label>`+
+    `<div class="toolbar no-print">${udDesaPicker(desa,opt)}`+
     `<label class="ph-year">Tahun <select id="udYear">${years.map(y=>opt(y,y,y===year)).join('')}</select></label>`+
     `<label class="ph-year">Kepala Desa / Lurah <input id="udKades" maxlength="100" placeholder="Nama untuk tanda tangan" value="${esc(UD.kades!==null?UD.kades:(desa?.nama_kades||''))}"></label>`+
     `<label class="ph-year">Tanggal laporan <input id="udDate" type="date" max="9999-12-31" value="${esc(UD.date||today())}"></label>`+
     `<span class="ph-tools"><button type="button" class="secondary" id="udPrint">Cetak Form ${T.form}</button>`+
-    `<button type="button" class="secondary" id="udXlExport" ${desa?'':'disabled'}>Ekspor Excel</button>${admin()?`<button type="button" class="secondary" id="udXlImport" ${desa?'':'disabled'}>Impor Excel</button><button type="button" class="secondary" id="udXlTemplate">Templat</button><input type="file" id="udXlFile" accept=".xlsx,.xls,.csv" hidden>`:''}`+
-    `${admin()?`<button type="button" data-ud="add:${kind}" ${desa?'':'disabled'}>Tambah UPZ DKM/RT/RW</button>`:''}</span></div>${content}</section>`;
+    `<button type="button" class="secondary" id="udXlExport" ${desa?'':'disabled'}>Ekspor Excel</button>${udCan()?`<button type="button" class="secondary" id="udXlImport" ${desa?'':'disabled'}>Impor Excel</button><button type="button" class="secondary" id="udXlTemplate">Templat</button><input type="file" id="udXlFile" accept=".xlsx,.xls,.csv" hidden>`:''}`+
+    `${udCan()?`<button type="button" data-ud="add:${kind}" ${desa?'':'disabled'}>Tambah UPZ DKM/RT/RW</button>`:''}</span></div>${content}</section>`;
 }
 
 function bindUd() {
@@ -170,13 +192,19 @@ function bindUd() {
 
 function udShowError(message) {
   const el = $('udError'); if(!el) return;
+  if(/Akses ditolak: bukan data desa/.test(message)) {el.textContent = message; return;}
   if(/duplicate key/i.test(message)) el.textContent = 'Data yang sama persis sudah ada (nama, alamat, RT, dan RW sama). Ubah alamat, RT, atau RW jika memang berbeda.';
-  else if(/row-level security/i.test(message)) el.textContent = 'Akses ditolak. Pastikan kamu masuk sebagai admin.';
+  else if(/row-level security/i.test(message)) el.textContent = desaMode() ? 'Akses ditolak. Anda hanya dapat mengelola data UPZ desa Anda sendiri.' : 'Akses ditolak. Pastikan kamu masuk sebagai admin.';
   else if(/upz_desa|schema cache|does not exist/i.test(message)) el.innerHTML = `Jalankan <a href="${udSqlFile(message)}" download>${udSqlFile(message)}</a> di Supabase SQL Editor, lalu coba simpan lagi.`;
   else el.textContent = message;
 }
 
 async function udWrite(kind, record, body) {
+  if(desaMode()) { // admin desa: selalu desanya sendiri, tidak bisa menambah desa baru
+    if(kind==='desa' && !record) throw Error('Hanya admin kecamatan yang dapat menambah UPZ Desa.');
+    if(record && !udMine(kind==='desa'?{upz_desa_id:record.id}:record)) throw Error('Akses ditolak: bukan data desa Anda.');
+    if(kind!=='desa') body = {...body,upz_desa_id:desaAdmin.id};
+  }
   const demo = UD_DEMO[kind];
   if(simulated) {
     if(record) {const i=demo.findIndex(r=>r.id===record.id); if(i>=0) demo[i]={...record,...body};}
@@ -189,6 +217,7 @@ async function udWrite(kind, record, body) {
 }
 
 async function udRemove(kind, record) {
+  if(desaMode() && (kind==='desa' || !udMine(record))) return;
   const label = kind==='desa' ? record.nama_desa : record.nama_upz;
   const extra = kind==='desa' ? ' Seluruh data perhimpunan dan pendistribusian desa ini ikut terhapus.' : '';
   if(!await confirmDialog('Hapus '+label+'?','Data akan dihapus dan tidak dapat dikembalikan.'+extra)) return;
@@ -232,14 +261,15 @@ function udOpenDialog(title, fields, kind, record, build) {
 
 function udEditDesa(record) {
   const v = k => esc(record?.[k] ?? '');
-  const fields = `<label>Nama Desa/Kelurahan<input name="nama_desa" maxlength="120" required value="${v('nama_desa')}"></label>`+
-    `<div class="ph-grid"><label>Kecamatan<input name="kecamatan" maxlength="100" value="${esc(record?.kecamatan ?? 'CIPEUNDEUY')}"></label><label>Kabupaten<input name="kabupaten" maxlength="100" value="${esc(record?.kabupaten ?? 'SUBANG')}"></label></div>`+
+  const kunci = desaMode() ? ' readonly' : ''; // nama desa/kecamatan/kabupaten hanya diubah admin kecamatan
+  const fields = `<label>Nama Desa/Kelurahan<input name="nama_desa" maxlength="120" required${kunci} value="${v('nama_desa')}"></label>`+
+    `<div class="ph-grid"><label>Kecamatan<input name="kecamatan" maxlength="100"${kunci} value="${esc(record?.kecamatan ?? 'CIPEUNDEUY')}"></label><label>Kabupaten<input name="kabupaten" maxlength="100"${kunci} value="${esc(record?.kabupaten ?? 'SUBANG')}"></label></div>`+
     `<label>Nama Ketua UPZ<input name="nama_ketua" maxlength="100" value="${v('nama_ketua')}"></label><label>Nomor Hp. Ketua<input name="no_hp" type="tel" inputmode="tel" maxlength="30" value="${v('no_hp')}"></label>`+
     `<label>Kepala Desa / Lurah<input name="nama_kades" maxlength="100" value="${v('nama_kades')}"></label><label>Alamat (opsional)<input name="alamat" maxlength="200" value="${v('alamat')}"></label>`;
   udOpenDialog((record?'Edit':'Tambah')+' UPZ Desa',fields,'desa',record,f=>{
     const body = {};
-    for(const k of ['nama_desa','kecamatan','kabupaten','nama_ketua','no_hp','nama_kades','alamat']) body[k] = (f[k]||'').trim() || null;
-    if(!body.nama_desa) {$('udError').textContent='Nama desa/kelurahan wajib diisi.';return null;}
+    for(const k of (desaMode()?['nama_ketua','no_hp','nama_kades','alamat']:['nama_desa','kecamatan','kabupaten','nama_ketua','no_hp','nama_kades','alamat'])) body[k] = (f[k]||'').trim() || null;
+    if(!desaMode() && !body.nama_desa) {$('udError').textContent='Nama desa/kelurahan wajib diisi.';return null;}
     return body;
   });
 }
@@ -269,11 +299,12 @@ document.getElementById('page').addEventListener('click',event=>{
   const exp = event.target.closest('[data-ud-expand]');
   if(exp){const id=exp.dataset.udExpand;UD.expandedDesa[id]=!UD.expandedDesa[id];render();return;}
   const button = event.target.closest('[data-ud]');
-  if(!button||!admin()) return;
+  if(!button||!udCan()) return;
   const [action,kind,id] = button.dataset.ud.split(':');
+  if(desaMode() && kind==='desa' && action!=='edit') return; // admin desa tidak menambah/menghapus desa
   if(action==='add') return kind==='desa' ? udEditDesa() : udEditPh(undefined,kind);
   const record = udRows(kind).find(r=>String(r.id)===id);
-  if(!record) return;
+  if(!record || (desaMode() && !udMine(kind==='desa'?{upz_desa_id:record.id}:record))) return;
   if(action==='edit') kind==='desa' ? udEditDesa(record) : udEditPh(record,kind);
   else udRemove(kind,record);
 });
@@ -399,7 +430,7 @@ function udRekapPage() {
   let content;
   if(UD.loading) content = skeletonRows(6);
   else if(UD.failure) content = `<p class="empty" role="alert">Data perhimpunan gagal dimuat. ${esc(UD.failure)}${udSqlHint()}</p>`;
-  else if(!desa) content = emptyState('Belum ada UPZ Desa',admin()?'Isi dulu identitas di menu UPZ DESA › Data UPZ Desa.':'Data UPZ Desa belum tersedia.');
+  else if(!desa) content = emptyState('Belum ada UPZ Desa',admin()?'Isi dulu identitas di menu UPZ DESA › Data UPZ Desa.':desaMode()?'Data desa Anda tidak ditemukan. Hubungi admin kecamatan.':'Data UPZ Desa belum tersedia.');
   else {
     udRkTotals = Object.fromEntries(UDR_ROWS.map(g=>[g.key,total[g.key]||0]));
     const {cell,warn} = udRkCompute(udRkTotals);
@@ -411,7 +442,7 @@ function udRekapPage() {
     const mustahik = UD.pdFailure ? '-' : rkNum(sumJiwa(UD.pd));
     const phone = desa.no_hp ? ' / '+e(desa.no_hp) : '';
     const opt = (v,l,sel)=>`<option value="${esc(v)}" ${sel?'selected':''}>${esc(l)}</option>`;
-    const toolbar = `<div class="toolbar no-print"><label class="ph-year">Desa/Kelurahan <select id="udDesaSel">${UD.desa.map(d=>opt(d.id,d.nama_desa,String(d.id)===String(desa.id))).join('')}</select></label>`+
+    const toolbar = `<div class="toolbar no-print">${udDesaPicker(desa,opt)}`+
       `<label class="ph-year">Tahun <select id="udYear">${years.map(y=>opt(y,y,y===year)).join('')}</select></label>`+
       `<label class="ph-year">Kepala Desa / Lurah <input id="udKades" maxlength="100" placeholder="Nama untuk tanda tangan" value="${esc(kades)}"></label>`+
       `<label class="ph-year">Jumlah Munfiq <input id="udMunfiq" inputmode="numeric" maxlength="12" placeholder="Opsional" value="${esc(UD.munfiq)}"></label>`+
