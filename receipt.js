@@ -32,88 +32,114 @@ function receiptFileName(record) {
     .filter(Boolean).join(' - ');
 }
 
-async function downloadReceipt(record, button) {
-  const preview = simulated;
-  const login = session;
-  button.disabled=true;
-  try {
-    let institution = preview ? demoProfile : defaultProfile;
-    if(!preview) {
-      const result=await api(profileEndpoint).catch(()=>[]);
-      institution=result?.[0] || defaultProfile;
-    }
-    if(!admin() || simulated!==preview || session!==login) return;
-    const pdf=await buildReceipt(record,institution);
-    if(!admin() || simulated!==preview || session!==login) return;
-    const href=URL.createObjectURL(pdf);
-    const link=document.createElement('a');
-    link.href=href;
-    link.download=receiptFileName(record)+'.pdf';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>URL.revokeObjectURL(href),30000);
-  } catch(error) {
-    alert('Kwitansi gagal diunduh. '+error.message);
-  } finally {button.disabled=false;}
+async function receiptInstitution(preview) {
+  if(preview) return demoProfile;
+  const result=await api(profileEndpoint).catch(()=>[]);
+  return result?.[0] || defaultProfile;
 }
 
-async function printReceipt(record, button) {
+function receiptSaveBlob(blob,fileName) {
+  const href=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=href;
+  link.download=fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(href),30000);
+}
+
+// Cetak gambar kwitansi. Di HP Chrome mencetak SELURUH halaman induk jika print() dipanggil dari iframe,
+// jadi di HP kwitansi dicetak dari tab sendiri; di komputer cukup lewat iframe tersembunyi.
+async function receiptPrintImage(href,title) {
+  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.userAgentData&&navigator.userAgentData.mobile);
+  if(mobile) {
+    const tab=window.open('','_blank');
+    if(!tab) return false;
+    tab.document.open();
+    tab.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+
+      '<style>@page{size:A5 landscape;margin:0}html,body{margin:0;padding:0;background:#fff}'+
+      'img{display:block;width:100%;height:auto}@media print{img{width:210mm;height:147mm;object-fit:contain}}</style></head><body><img alt="Kwitansi"></body></html>');
+    tab.document.close();
+    const timg=tab.document.querySelector('img');
+    await new Promise((resolve,reject)=>{timg.onload=resolve;timg.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));timg.src=href;});
+    tab.focus();
+    tab.print();
+    return true;
+  }
+  const frame=document.createElement('iframe');
+  frame.setAttribute('aria-hidden','true');
+  frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  document.body.append(frame);
+  const doc=frame.contentDocument;
+  doc.open();
+  doc.write('<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title>'+
+    '<style>@page{size:A5 landscape;margin:0}html,body{margin:0;padding:0;background:#fff;width:210mm;height:147mm;overflow:hidden}'+
+    'img{display:block;width:210mm;height:147mm;object-fit:contain}</style></head><body><img alt="Kwitansi"></body></html>');
+  doc.close();
+  const img=doc.querySelector('img');
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));img.src=href;});
+  const oldTitle=document.title;
+  document.title=title;
+  const cleanup=()=>{document.title=oldTitle;frame.remove();};
+  frame.contentWindow.addEventListener('afterprint',cleanup);
+  setTimeout(cleanup,120000);
+  frame.contentWindow.focus();
+  frame.contentWindow.print();
+  return true;
+}
+
+// Tombol "Kwitansi": jendela pratinjau dengan tombol Cetak, Unduh, dan Bagikan
+async function openReceiptPreview(record, button) {
   const preview = simulated;
   const login = session;
-  // Chrome di HP mencetak SELURUH halaman induk jika print() dipanggil dari iframe tersembunyi.
-  // Di HP kwitansi dibuka di tab sendiri (dibuka sekarang, sebelum await, agar tidak diblokir) lalu dicetak dari sana.
-  const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.userAgentData&&navigator.userAgentData.mobile);
-  const tab = mobile ? window.open('', '_blank') : null;
-  if(mobile && !tab) {return downloadReceipt(record,button);} // popup diblokir: unduh PDF saja
   button.disabled=true;
   try {
-    let institution = preview ? demoProfile : defaultProfile;
-    if(!preview) {
-      const result=await api(profileEndpoint).catch(()=>[]);
-      institution=result?.[0] || defaultProfile;
-    }
-    if(!admin() || simulated!==preview || session!==login) {if(tab)tab.close();return;}
+    const institution=await receiptInstitution(preview);
+    if(!admin() || simulated!==preview || session!==login) return;
     const image=await buildReceipt(record,institution,true);
-    if(!admin() || simulated!==preview || session!==login) {if(tab)tab.close();return;}
-    const href=URL.createObjectURL(image);
+    if(!admin() || simulated!==preview || session!==login) return;
     const title=receiptFileName(record);
-    if(tab) {
-      tab.document.open();
-      tab.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+
-        '<style>@page{size:A5 landscape;margin:0}html,body{margin:0;padding:0;background:#fff}'+
-        'img{display:block;width:100%;height:auto}'+
-        '@media print{img{width:210mm;height:147mm;object-fit:contain}}</style></head><body><img alt="Kwitansi"></body></html>');
-      tab.document.close();
-      const timg=tab.document.querySelector('img');
-      await new Promise((resolve,reject)=>{timg.onload=resolve;timg.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));timg.src=href;});
-      tab.focus();
-      tab.print();
-      setTimeout(()=>URL.revokeObjectURL(href),120000);
-      return;
-    }
-    const frame=document.createElement('iframe');
-    frame.setAttribute('aria-hidden','true');
-    frame.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
-    document.body.append(frame);
-    const doc=frame.contentDocument;
-    doc.open();
-    doc.write('<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title>'+
-      '<style>@page{size:A5 landscape;margin:0}html,body{margin:0;padding:0;background:#fff;width:210mm;height:147mm;overflow:hidden}'+
-      'img{display:block;width:210mm;height:147mm;object-fit:contain}</style></head><body><img alt="Kwitansi"></body></html>');
-    doc.close();
-    const img=doc.querySelector('img');
-    await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));img.src=href;});
-    const oldTitle=document.title;
-    document.title=title;
-    const cleanup=()=>{document.title=oldTitle;frame.remove();URL.revokeObjectURL(href);};
-    frame.contentWindow.addEventListener('afterprint',cleanup);
-    setTimeout(cleanup,120000);
-    frame.contentWindow.focus();
-    frame.contentWindow.print();
+    const href=URL.createObjectURL(image);
+    let pdf=null;
+    const getPdf=async()=>pdf||(pdf=await buildReceipt(record,institution));
+    let dlg=document.getElementById('kwPrevDlg');
+    if(dlg) dlg.remove();
+    dlg=document.createElement('dialog');
+    dlg.id='kwPrevDlg';
+    dlg.className='no-print';
+    dlg.setAttribute('aria-labelledby','kwPrevTitle');
+    dlg.innerHTML='<div class="kw-prev-head"><h2 id="kwPrevTitle">Kwitansi</h2><div class="kw-prev-btns">'+
+      '<button type="button" data-a="cetak">Cetak</button><button type="button" class="secondary" data-a="unduh">Unduh</button>'+
+      '<button type="button" class="secondary" data-a="bagikan">Bagikan</button><button type="button" class="secondary" data-a="tutup">Tutup</button></div></div>'+
+      '<div class="kw-prev-body"><img alt="Pratinjau kwitansi"></div>';
+    dlg.querySelector('img').src=href;
+    document.body.append(dlg);
+    const run=async(btn,job)=>{
+      btn.disabled=true;
+      try {await job();}
+      catch(error) {if(error&&error.name!=='AbortError') toast(error.message||'Gagal memproses kwitansi.','error');}
+      finally {btn.disabled=false;}
+    };
+    dlg.querySelector('[data-a="cetak"]').onclick=e=>run(e.currentTarget,async()=>{
+      const ok=await receiptPrintImage(href,title);
+      if(!ok) {receiptSaveBlob(await getPdf(),title+'.pdf'); toast('Tab cetak diblokir browser, kwitansi diunduh sebagai PDF.');}
+    });
+    dlg.querySelector('[data-a="unduh"]').onclick=e=>run(e.currentTarget,async()=>receiptSaveBlob(await getPdf(),title+'.pdf'));
+    dlg.querySelector('[data-a="bagikan"]').onclick=e=>run(e.currentTarget,async()=>{
+      const file=new File([await getPdf()],title+'.pdf',{type:'application/pdf'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})) {
+        await navigator.share({files:[file],title:title});
+      } else {
+        receiptSaveBlob(file,title+'.pdf');
+        toast('Peramban ini belum mendukung berbagi file, kwitansi diunduh sebagai PDF.');
+      }
+    });
+    dlg.querySelector('[data-a="tutup"]').onclick=()=>dlg.close();
+    dlg.addEventListener('close',()=>{URL.revokeObjectURL(href);dlg.remove();});
+    dlg.showModal();
   } catch(error) {
-    if(tab) tab.close();
-    alert('Kwitansi gagal dicetak. '+error.message);
+    alert('Kwitansi gagal dibuat. '+error.message);
   } finally {button.disabled=false;}
 }
 

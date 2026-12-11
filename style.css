@@ -1849,3 +1849,16 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
 .bku-saldo-row b{display:block;margin-top:2px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-width:480px){.bku-saldo{padding:16px}.bku-saldo-val{font-size:26px}.bku-saldo-row b{font-size:13px}}
 @media print{.bku-saldo{display:none}}
+
+/* ---------- Jendela pratinjau kwitansi (Cetak / Unduh / Bagikan) ---------- */
+#kwPrevDlg[open]{display:flex;flex-direction:column;width:min(760px,calc(100% - 20px));max-width:none;max-height:92dvh;padding:0;border:0;border-radius:16px;overflow:hidden;background:#fff}
+#kwPrevDlg::backdrop{background:#0b2119a8}
+.kw-prev-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line)}
+.kw-prev-head h2{margin:0;font-size:18px}
+.kw-prev-btns{display:flex;flex-wrap:wrap;gap:8px}
+.kw-prev-btns button{min-height:38px;padding:8px 14px}
+.kw-prev-body{flex:1;min-height:0;overflow:auto;background:#dfe8e3;padding:12px}
+.kw-prev-body img{display:block;width:100%;height:auto;margin:0 auto;background:#fff;box-shadow:0 4px 18px #0004}
+@media screen and (max-width:900px){#kwPrevDlg[open]{max-height:calc(92dvh / var(--ui-zoom-hp))}}
+@media screen and (max-width:480px){.kw-prev-btns{width:100%}.kw-prev-btns button{flex:1;padding:8px 6px}}
+@media print{#kwPrevDlg{display:none!important}}
