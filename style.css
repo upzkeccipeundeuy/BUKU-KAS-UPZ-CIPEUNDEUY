@@ -1880,9 +1880,9 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
   .bku-report .letterhead strong{font-size:12pt}
   .bku-report .letter-contact{font-size:8pt}
   .bku-report .report-title h1{font-size:12.5pt}
-  .bku-report table{font-size:6.5pt!important}
-  .bku-report th,.bku-report td{padding:1.2mm 1mm!important}
-  .bku-report td.money{font-size:6.3pt!important;white-space:nowrap}
+  .bku-report table{font-size:5.5pt!important}
+  .bku-report th,.bku-report td{padding:0.9mm 0.8mm!important}
+  .bku-report td.money{font-size:5.3pt!important;white-space:nowrap}
   .bku-report table:has(td.report-sequence) th:nth-child(1),.bku-report table:has(td.report-sequence) td:nth-child(1){width:5%}
   .bku-report table:has(td.report-sequence) th:nth-child(2),.bku-report table:has(td.report-sequence) td:nth-child(2){width:13%}
   .bku-report table:has(td.report-sequence) th:nth-child(3),.bku-report table:has(td.report-sequence) td:nth-child(3){width:12%}
