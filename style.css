@@ -1814,3 +1814,21 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
   #loginDlg .login form{gap:8px}
   #loginDlg .login input,#loginDlg .login button{min-height:38px;font-size:13.5px}
 }
+
+/* ---------- Pop-up login: kepala sama dengan header aplikasi ---------- */
+#loginDlg[open]{width:min(400px,calc(100% - 28px))}
+#loginDlg .login-shell{grid-template-columns:1fr}
+#loginDlg .login-side.login-hd{display:block;padding:14px 18px;gap:0;
+  background:linear-gradient(105deg,#0d3426 0%,#14513b 60%,#1a5a43 100%);
+  box-shadow:inset 0 -3px 0 #c9a65b}
+#loginDlg .login-side.login-hd:after{display:none}
+#loginDlg .login-hd .hd-brand{display:flex;align-items:center;gap:13px;min-width:0}
+#loginDlg .login-hd img.hd-logo{flex:none;width:52px;height:52px;padding:5px;border-radius:13px;background:#fff;object-fit:contain;
+  box-shadow:0 0 0 2px rgba(201,166,91,.55),0 3px 10px rgba(0,0,0,.22)}
+#loginDlg .login-hd .hd-id{display:grid;gap:1px;min-width:0;padding-left:13px;border-left:1px solid rgba(255,255,255,.45);line-height:1.25}
+#loginDlg .login-hd .hd-id strong{display:block;font-size:13px}
+#loginDlg .login-hd .hd-id strong span{display:block}
+#loginDlg .login-hd .hd-l1{flex:none;font-size:14px;font-weight:800;letter-spacing:.01em;text-transform:none;color:#fff;margin:0}
+#loginDlg .login-hd .hd-l2{font-size:13.5px;font-weight:700;color:#fff}
+#loginDlg .login-hd .hd-l3{font-size:12.5px;font-style:italic;font-weight:500;color:#dff0e6}
+#loginDlg .login-hd .hd-l3::before{content:none}
