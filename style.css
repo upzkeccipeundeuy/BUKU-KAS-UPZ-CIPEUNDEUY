@@ -1761,3 +1761,7 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
 /* Kop surat: dekatkan ke tepi atas kertas (padding atas diperkecil, ruang kosong pada gambar dipangkas) */
 @media screen{.surat-page .surat-paper{padding-top:8mm!important}}
 .surat-paper .sr-kop.sr-kop-img{margin-top:0!important}
+
+/* Kop surat lebih dekat ke tepi atas kertas: ruang kosong atas pada gambar dipangkas, margin atas layar/cetak/PDF diperkecil */
+@media screen{.surat-page .surat-paper{padding-top:5mm!important}}
+@media print{@page srsurat{size:A4 portrait;margin:6mm 18mm 15mm}}

@@ -120,7 +120,7 @@ const srSavedTtd = () => SR.rows.find(r=>r.id===SR.cur)?.detail?.ttd;
 /* ---------- Tampilan kertas surat (dipakai untuk pratinjau dan cetak) ---------- */
 function srKop() {
   // Kop surat berupa gambar resmi (sudah memuat logo, nama UPZ, alamat, kontak, dan garis ganda)
-  return '<div class="sr-kop sr-kop-img"><img src="kop-surat.png?v=2" alt="Kop surat BAZNAS Kabupaten Subang — UPZ Kecamatan Cipeundeuy"></div>';
+  return '<div class="sr-kop sr-kop-img"><img src="kop-surat.png?v=3" alt="Kop surat BAZNAS Kabupaten Subang — UPZ Kecamatan Cipeundeuy"></div>';
 }
 const srLines = s => String(s||'').split('\n').filter(x=>x.trim());
 function srParas(text) {
@@ -436,7 +436,7 @@ async function srDownload(d, btn) {
     root.style.zoom = '1'; // zoom tampilan HP membuat hasil PDF bergeser
     const nama = [d.jenis,d.hal].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,'-').trim() || 'Surat';
     await html2pdf().set({
-      margin:[15,18], filename:nama+'.pdf', image:{type:'jpeg',quality:.95},
+      margin:[6,18,15,18], filename:nama+'.pdf', image:{type:'jpeg',quality:.95},
       html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0},
       jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
       pagebreak:{mode:['css','legacy'],avoid:['tr','.sr-sign','.sr-ttd-r','.sr-meta','.sr-pk','.sr-cbi','p']}
