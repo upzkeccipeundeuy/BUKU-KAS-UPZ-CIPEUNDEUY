@@ -917,10 +917,10 @@ function render() {
   $('phAdd')?.addEventListener('click',()=>editPh());
   $('phPrint')?.addEventListener('click',()=>{
     const th = phState.Perhimpunan.year || today().slice(0,4);
-    if(screen==='Form C2A') return printNamed('Rekap Laporan Form C2A','Tahun '+th);
-    if(screen==='Form C2B') return printNamed('Rencana Program Form C2B','Tahun '+th);
+    if(screen==='Form C2A') return kecOpenPreview('Rekap Laporan Form C2A','Tahun '+th);
+    if(screen==='Form C2B') return kecOpenPreview('Rencana Program Form C2B','Tahun '+th);
     const K = PH_KINDS[screen];
-    printNamed(K?'Form '+K.form+' '+screen:screen, 'Tahun '+((phState[screen]&&phState[screen].year)||today().slice(0,4)));
+    kecOpenPreview(K?'Form '+K.form+' '+screen:screen, 'Tahun '+((phState[screen]&&phState[screen].year)||today().slice(0,4)));
   });
   $('phCamat')?.addEventListener('input',e=>{phCamat=e.target.value;const t=$('phCamatPrint');if(t)t.textContent=camatName();});
   $('phReportDate')?.addEventListener('input',e=>{
