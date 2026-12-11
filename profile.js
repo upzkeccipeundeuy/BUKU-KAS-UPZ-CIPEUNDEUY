@@ -1,6 +1,7 @@
 // Cetak dengan nama file unduhan (Simpan sebagai PDF mengikuti document.title).
 // Bagian nama dipisah " - ", bagian kosong dilewati, karakter terlarang diganti "-".
 function printNamed(...bagian) {
+  if(typeof canPrint==='function' && !canPrint()) {toast('Cetak hanya untuk admin kecamatan. Silakan login.','error'); return;}
   const nama = bagian.map(t=>String(t==null?'':t).replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim()).filter(Boolean).join(' - ');
   const lama = document.title;
   if(nama) document.title = nama;

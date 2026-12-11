@@ -175,7 +175,7 @@ function udPhPage(kind='ph') {
     `<label class="ph-year">Tahun <select id="udYear">${years.map(y=>opt(y,y,y===year)).join('')}</select></label>`+
     `<label class="ph-year">Kepala Desa / Lurah <input id="udKades" maxlength="100" placeholder="Nama untuk tanda tangan" value="${esc(UD.kades!==null?UD.kades:(desa?.nama_kades||''))}"></label>`+
     `<label class="ph-year">Tanggal laporan <input id="udDate" type="date" max="9999-12-31" value="${esc(UD.date||today())}"></label>`+
-    `<span class="ph-tools"><button type="button" class="secondary" id="udPrint">Cetak Form ${T.form}</button>`+
+    `<span class="ph-tools">${canPrint()?`<button type="button" class="secondary" id="udPrint">Cetak Form ${T.form}</button>`:''}`+
     `<button type="button" class="secondary" id="udXlExport" ${desa?'':'disabled'}>Ekspor Excel</button>${udCan()?`<button type="button" class="secondary" id="udXlImport" ${desa?'':'disabled'}>Impor Excel</button><button type="button" class="secondary" id="udXlTemplate">Templat</button><input type="file" id="udXlFile" accept=".xlsx,.xls,.csv" hidden>`:''}`+
     `${udCan()?`<button type="button" data-ud="add:${kind}" ${desa?'':'disabled'}>Tambah UPZ DKM/RT/RW</button>`:''}</span></div>${content}</section>`;
 }
@@ -187,6 +187,7 @@ function bindUd() {
   $('udDate')?.addEventListener('input',e=>{if(!e.target.value)return;UD.date=e.target.value;const t=$('udDatePrint');if(t)t.textContent='Dilaporkan tanggal : '+phLongDate(UD.date);});
   $('udMunfiq')?.addEventListener('input',e=>{UD.munfiq=e.target.value;const t=$('udMunfiqPrint');if(t)t.textContent=e.target.value;});
   $('udPrint')?.addEventListener('click',()=>{
+    if(!canPrint()) return;
     const kind = screen==='Pendistribusian Desa'?'pd':'ph';
     const {desa,year} = udCurrent(kind);
     const jenis = screen==='Rekap Laporan Desa' ? 'Rekap Laporan UPZ Desa Form C1' : UD_TXT[kind].crumb+' UPZ Desa Form '+UD_TXT[kind].form;
@@ -453,7 +454,7 @@ function udRekapPage() {
       `<label class="ph-year">Kepala Desa / Lurah <input id="udKades" maxlength="100" placeholder="Nama untuk tanda tangan" value="${esc(kades)}"></label>`+
       `<label class="ph-year">Jumlah Munfiq <input id="udMunfiq" inputmode="numeric" maxlength="12" placeholder="Opsional" value="${esc(UD.munfiq)}"></label>`+
       `<label class="ph-year">Tanggal laporan <input id="udDate" type="date" max="9999-12-31" value="${esc(UD.date||today())}"></label>`+
-      `<span class="ph-tools">${admin()?'<button type="button" class="secondary" id="udRkReset">Persentase bawaan</button>':''}<button type="button" id="udPrint">Cetak Form C1</button></span></div>`;
+      `<span class="ph-tools">${admin()?'<button type="button" class="secondary" id="udRkReset">Persentase bawaan</button>':''}${canPrint()?'<button type="button" id="udPrint">Cetak Form C1</button>':''}</span></div>`;
     const note = `<p class="muted no-print rk-note">Total pengumpulan dijumlahkan dari menu Perhimpunan ${esc(desa.nama_desa)} tahun ${esc(year)}. ${admin()?'Persentase pada kolom putih dapat diubah dan tersimpan di server. <span id="udRkSaveStatus" role="status"></span>':'Persentase dikelola oleh admin.'}${UDR.failure?' <b>'+esc(UDR.failure)+'</b>':''}</p>`;
     const form = `<div class="ph-form ud-form udc1-form"><div class="phf-tag">form C1 Desa dan Kelurahan</div>`+
       `<div class="udc1-kop"><img src="logo-baznas.png" alt="Logo BAZNAS Kabupaten Subang"><div class="udc1-title">LAPORAN PENGUMPULAN DAN PENDISTRIBUSIAN<br>DANA ZAKAT FITRAH, BIS RAMADHAN, ZAKAT MAL, INFAK UMUM DAN FIDYAH<br>TAHUN ${phHijriYear(year)} H / ${esc(year)} M<br><b>(WAJIB DISAMPAIKAN KEPADA UPZ KECAMATAN)</b></div>`+

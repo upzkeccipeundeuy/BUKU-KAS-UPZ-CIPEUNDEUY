@@ -400,7 +400,7 @@ function suratPage() {
   else if(row) {const d=srRowToDraft(row); paper = srPaper(d,row.detail?.ttd||srTtd(d));}
   const list = rows.length ? rows.map(r=>'<button type="button" class="sr-item'+(r.id===SR.cur?' on':'')+'" data-sr-id="'+srEsc(r.id)+'"><span><b>'+srEsc(r.perihal)+'</b><small>'+srEsc(r.nomor)+' · '+srTgl(r.tanggal)+'</small></span><span class="sr-tag">'+srEsc(String(r.jenis).replace('Surat ',''))+'</span></button>').join('') : emptyState('Belum ada '+srEsc(jn.toLowerCase()),adm?'Ketik surat pertama pada formulir di bawah.':'');
   return '<div class="surat-page">'+head+srTabs()+'<div class="sr-grid">'+
-    '<section class="panel no-print"><div class="toolbar"><h2>Daftar '+srEsc(jn)+'</h2>'+(adm?'<button type="button" id="srNew">+ Surat Baru</button>':'')+'</div><div class="sr-list">'+list+'</div>'+(adm?'':(row?'<div class="sr-actions"><button type="button" data-sr-preview>Pratinjau Surat</button></div>':''))+'</section>'+
+    '<section class="panel no-print"><div class="toolbar"><h2>Daftar '+srEsc(jn)+'</h2>'+(adm?'<button type="button" id="srNew">+ Surat Baru</button>':'')+'</div><div class="sr-list">'+list+'</div>'+''+'</section>'+
     (adm&&SR.formOpen?'<dialog id="srFormDlg" class="no-print" aria-labelledby="srFormTitle"><div class="sr-dlg-head"><h2 id="srFormTitle">'+(SR.cur!=null?'Ubah ':'Tambah ')+srEsc(jn)+'</h2><button type="button" class="secondary" id="srTutup">Tutup</button></div>'+srForm(SR.draft)+'</dialog>':'')+
     /* Kertas sumber: tersembunyi di layar, dipakai untuk cetak dan jendela pratinjau */
     '<div class="sr-source" aria-hidden="true"><div class="sr-stage"><div class="surat-paper" id="srPaper">'+paper+'</div></div></div>'+
@@ -459,6 +459,7 @@ function srFitPreview() {
   paper.style.zoom = Math.min(1, skalaW, skalaH);
 }
 function srOpenPreview(d, cetak) {
+  if(!canPrint()) {toast('Cetak surat hanya untuk admin kecamatan. Silakan login.','error'); return;}
   let dlg = $('srPrevDlg');
   if(!dlg) {
     dlg = document.createElement('dialog');
@@ -501,6 +502,7 @@ function bindSurat() {
   const srPrintNamed = () => {
     const row = SR.rows.find(r=>String(r.id)===String(SR.cur));
     const d = SR.draft || (row ? srRowToDraft(row) : null);
+    if(!canPrint()) return;
     printNamed(d&&d.jenis, d&&d.hal);
   };
   document.querySelectorAll('[data-sr-preview]').forEach(b=>b.onclick=()=>{

@@ -91,6 +91,7 @@ async function receiptPrintImage(href,title) {
 
 // Tombol "Kwitansi": jendela pratinjau dengan tombol Cetak, Unduh, dan Bagikan
 async function openReceiptPreview(record, button) {
+  if(!canPrint()) {toast('Kwitansi hanya bisa dicetak admin kecamatan.','error'); return;}
   const preview = simulated;
   const login = session;
   button.disabled=true;

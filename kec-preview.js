@@ -98,6 +98,7 @@ function kecOpenPreview(...bagian) { kecBukaPratinjau('lanskap',...bagian); }
 // Pratinjau A4 tegak (Laporan BKU)
 function kecOpenPreviewPotret(...bagian) { kecBukaPratinjau('potret',...bagian); }
 function kecBukaPratinjau(orientasi, ...bagian) {
+  if(typeof canPrint==='function' && !canPrint()) {toast('Cetak laporan hanya untuk admin. Silakan login.','error'); return;}
   kecAtur(orientasi);
   kecStyle();
   let dlg = $('kecPrevDlg');

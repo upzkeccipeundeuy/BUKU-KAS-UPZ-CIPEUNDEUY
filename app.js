@@ -103,7 +103,7 @@ function menuLists() {
       ['BKU','Ringkasan','Saldo dan rincian kas per bulan','BKU'],
       ['Pemasukan','Pemasukan','Catatan uang masuk','Pemasukan'],
       ['Pengeluaran','Pengeluaran','Catatan uang keluar','Pengeluaran'],
-      ['Cetak Laporan','Cetak Laporan','Laporan siap cetak','Cetak Laporan']]},
+      ...(canPrint()?[['Cetak Laporan','Cetak Laporan','Laporan siap cetak','Cetak Laporan']]:[])]},
     ud:{title:'UPZ Desa',desc:'Data dan laporan UPZ tingkat desa dan kelurahan.',group:udGroup,first:'Data UPZ Desa',items:[
       ['Data UPZ Desa','Data UPZ Desa','Identitas UPZ desa dan kelurahan','Data UPZ Desa'],
       ['Perhimpunan Desa','Perhimpunan','Dana zakat yang dikumpulkan','Perhimpunan Desa'],
@@ -167,6 +167,8 @@ const admin = () => simulated || session?.user?.id === ADMIN;
 let desaAdmin = null;
 const desaMode = () => !!desaAdmin && !!session && !simulated && session.user?.id === desaAdmin.userId;
 const loggedIn = () => admin() || desaMode();
+/* Cetak (laporan, surat, kwitansi) hanya untuk admin kecamatan (dan mode demo). Admin UPZ desa dan pengunjung umum tidak bisa. */
+const canPrint = () => admin();
 const demoReceiptCounters = new Map();
 
 function demoReceipt(date, existing) {
@@ -240,6 +242,8 @@ async function refresh() {
 
 function go(name) {
   if(name==='Surat') name='Daftar Surat';
+  // halaman Cetak Laporan hanya untuk admin
+  if(name==='Cetak Laporan' && !canPrint()) name='BKU';
   // admin desa hanya boleh membuka menu UPZ Desa (dan bukan halaman kelola akun)
   if(desaMode() && (name==='Akun Admin Desa' || !(udGroup.includes(name) || name==='Menu:ud'))) name='Data UPZ Desa';
   if(String(name).startsWith('Menu:')) window.scrollTo(0,0);
@@ -570,7 +574,7 @@ function dashboardPage() {
     '<section class="db-panel db-vm"><h3><span aria-hidden="true">'+svgIcon('Profil')+'</span>Visi</h3><p class="db-visi">'+esc(visi)+'</p>'+
       '<h3><span aria-hidden="true">'+svgIcon('Rekap Laporan')+'</span>Misi</h3><ol>'+missions.map((m,i)=>'<li><span aria-hidden="true">'+(i+1)+'</span><p>'+esc(m)+'</p></li>').join('')+'</ol></section>'+
     '<section class="db-panel db-quick"><h3>Akses Cepat</h3>'+
-      [['Perhimpunan','Perhimpunan'],['Pendistribusian','Pendistribusian'],['BKU','Buku Kas Umum'],['Cetak Laporan','Cetak Laporan']].map(([pg,l])=>'<button type="button" data-goto="'+pg+'"><span aria-hidden="true">'+svgIcon(pg)+'</span>'+l+svgIcon('Panah')+'</button>').join('')+'</section>'+
+      [['Perhimpunan','Perhimpunan'],['Pendistribusian','Pendistribusian'],['BKU','Buku Kas Umum'],...(canPrint()?[['Cetak Laporan','Cetak Laporan']]:[])].map(([pg,l])=>'<button type="button" data-goto="'+pg+'"><span aria-hidden="true">'+svgIcon(pg)+'</span>'+l+svgIcon('Panah')+'</button>').join('')+'</section>'+
     '</div>';
 
   return '<div class="db">'+
@@ -581,7 +585,7 @@ function dashboardPage() {
 }
 function heroExtras() {
   const updated=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
-  return '<div class="hero-actions"><button type="button" data-goto="Pemasukan">Lihat Pemasukan</button><button type="button" data-goto="Pengeluaran">Lihat Pengeluaran</button><button type="button" data-goto="Cetak Laporan">Cetak Laporan</button></div>'+
+  return '<div class="hero-actions"><button type="button" data-goto="Pemasukan">Lihat Pemasukan</button><button type="button" data-goto="Pengeluaran">Lihat Pengeluaran</button>'+(canPrint()?'<button type="button" data-goto="Cetak Laporan">Cetak Laporan</button>':'')+'</div>'+
     '<p class="hero-updated">Diperbarui: '+updated+'</p>'+
     '<div class="hero-quote" aria-hidden="true"><span>“</span><p>Ambillah zakat dari sebagian harta mereka, guna membersihkan dan menyucikan mereka.</p><small>QS. At-Taubah: 103</small></div>';
 }
@@ -725,7 +729,7 @@ function phPage(kind) {
     '<div class="toolbar no-print"><label class="ph-year">Tahun <select id="phYear">'+years.map(y=>'<option value="'+esc(y)+'" '+(y===year?'selected':'')+'>'+esc(y)+'</option>').join('')+'</select></label>'+
     '<label class="ph-year">Nama Camat <input id="phCamat" maxlength="100" placeholder="Isi sebelum cetak" value="'+esc(phCamat||profileOfficer('camat'))+'"></label>'+
     '<label class="ph-year">Tanggal laporan <input id="phReportDate" type="date" max="9999-12-31" value="'+esc(phReportDate||today())+'"></label>'+
-    '<span class="ph-tools"><button type="button" class="secondary" id="phPrint">Cetak Form '+K.form+'</button>'+(canEdit?'<button type="button" id="phAdd">Tambah UPZ desa</button>':'<span class="muted">Data otomatis dari menu UPZ Desa</span>')+'</span></div>'+content+printForm+'</section>';
+    '<span class="ph-tools">'+(canPrint()?'<button type="button" class="secondary" id="phPrint">Cetak Form '+K.form+'</button>':'')+(canEdit?'<button type="button" id="phAdd">Tambah UPZ desa</button>':'<span class="muted">Data otomatis dari menu UPZ Desa</span>')+'</span></div>'+content+printForm+'</section>';
 }
 
 function editPh(record, kind=screen) {
@@ -813,11 +817,12 @@ function kecTabs() {
 }
 
 function bkuTabs() {
-  return '<div class="bku-tabs menu-tabs no-print" role="tablist">'+[['BKU','Ringkasan'],['Pemasukan','Pemasukan'],['Pengeluaran','Pengeluaran'],['Cetak Laporan','Cetak']].map(([page,label])=>
+  return '<div class="bku-tabs menu-tabs no-print" role="tablist">'+[['BKU','Ringkasan'],['Pemasukan','Pemasukan'],['Pengeluaran','Pengeluaran'],...(canPrint()?[['Cetak Laporan','Cetak']]:[])].map(([page,label])=>
     '<button type="button" role="tab" data-goto="'+page+'" aria-selected="'+(screen===page)+'" class="'+(screen===page?'on':'')+'">'+label+'</button>').join('')+'</div>';
 }
 
 function render() {
+  if(screen==='Cetak Laporan' && !canPrint()) screen='BKU';
   if(desaMode() && !(udGroup.includes(screen)||screen==='Menu:ud') || (desaMode() && screen==='Akun Admin Desa')) screen='Data UPZ Desa';
   if(desaMode()) udOpen = true;
   $('role').textContent = simulated?'Admin · Demo':admin()?'Administrator':desaMode()?'Admin UPZ Desa · '+desaAdmin.namaDesa:'Akses Umum';
@@ -848,7 +853,7 @@ function render() {
       return '<button type="button" id="bkuParent" class="nav-parent'+(inBku?' in-group active':'')+(bkuOpen?' open':'')+'" '+(inBku?'aria-current="page" ':'')+'aria-expanded="'+bkuOpen+'" aria-controls="bkuSub"><span class="nav-icon" aria-hidden="true">'+svgIcon('BKU')+'</span><span class="nav-label">BKU</span><span class="nav-chevron" aria-hidden="true"></span></button>'+
         '<div class="nav-sub'+(bkuOpen?' show':'')+'" id="bkuSub">'+
         '<button type="button" data-page="BKU" class="'+(screen==='BKU'?'active':'')+'" '+(screen==='BKU'?'aria-current="page"':'')+'><span class="nav-icon" aria-hidden="true">'+svgIcon('BKU')+'</span><span class="nav-label"><span class="lbl-desk">Ringkasan</span><span class="lbl-mob">BKU</span></span></button>'+
-        navButton('Pemasukan','Pemasukan','Pemasukan')+navButton('Pengeluaran','Pengeluaran','Pengeluaran')+navButton('Cetak Laporan','Cetak Laporan','Cetak Laporan')+'</div>';
+        navButton('Pemasukan','Pemasukan','Pemasukan')+navButton('Pengeluaran','Pengeluaran','Pengeluaran')+(canPrint()?navButton('Cetak Laporan','Cetak Laporan','Cetak Laporan'):'')+'</div>';
     }
     const label = name==='Login'&&loggedIn()?'Keluar':name;
     return navButton(name,label,name==='Login'&&loggedIn()?'Keluar':name);
@@ -912,10 +917,11 @@ function render() {
   $('transactionSearch')?.addEventListener('change',e=>{transactionSearch=e.target.value;render();});
   $('transactionCategory')?.addEventListener('change',e=>{transactionCategory=e.target.value;render();});
   $('all')?.addEventListener('click',()=>{month='';render();});
-  $('print')?.addEventListener('click',()=>kecOpenPreviewPotret(...reportPrintName()));
+  $('print')?.addEventListener('click',()=>{if(canPrint()) kecOpenPreviewPotret(...reportPrintName());});
   $('phYear')?.addEventListener('change',e=>{phState[screen].year=e.target.value;render();});
   $('phAdd')?.addEventListener('click',()=>editPh());
   $('phPrint')?.addEventListener('click',()=>{
+    if(!canPrint()) return;
     const th = phState.Perhimpunan.year || today().slice(0,4);
     if(screen==='Form C2A') return kecOpenPreview('Rekap Laporan Form C2A','Tahun '+th);
     if(screen==='Form C2B') return kecOpenPreview('Rencana Program Form C2B','Tahun '+th);

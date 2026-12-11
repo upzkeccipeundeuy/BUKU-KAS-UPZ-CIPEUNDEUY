@@ -162,7 +162,7 @@ function rekapPage() {
   const toolbar = '<div class="toolbar no-print"><label class="ph-year">Tahun <select id="rkYear">'+years.map(y=>'<option value="'+esc(y)+'" '+(y===year?'selected':'')+'>'+esc(y)+'</option>').join('')+'</select></label>'+
     '<label class="ph-year">Nama Camat <input id="phCamat" maxlength="100" placeholder="Isi sebelum cetak" value="'+esc(phCamat||profileOfficer('camat'))+'"></label>'+
     '<label class="ph-year">Tanggal laporan <input id="phReportDate" type="date" max="9999-12-31" value="'+esc(phReportDate||today())+'"></label>'+
-    '<span class="ph-tools">'+(admin()?'<button type="button" class="secondary" id="rkReset">Persentase bawaan</button>':'')+'<button type="button" id="phPrint">Cetak Rekap</button></span></div>';
+    '<span class="ph-tools">'+(admin()?'<button type="button" class="secondary" id="rkReset">Persentase bawaan</button>':'')+''+(canPrint()?'<button type="button" id="phPrint">Cetak Rekap</button>':'')+'</span></div>';
   const note = '<p class="muted no-print rk-note">Total pengumpulan dijumlahkan dari menu Perhimpunan tahun '+esc(year)+'. '+(admin()?'Persentase pada kolom putih dapat diubah dan tersimpan di server. <span id="rkSaveStatus" role="status"></span>':'Persentase dikelola oleh admin.')+(rkPctFailure?' <b>'+esc(rkPctFailure)+'</b>':'')+'</p>';
   const sumJiwa = rows => rows.filter(x=>String(x.tahun)===year).reduce((sum,x)=>sum+Number(x.jumlah_jiwa||0),0);
   const P = phState.Pendistribusian;
@@ -292,7 +292,7 @@ function rekapC2BPage() {
     (admin()?'<label class="ph-year">Bagian UPZ (%) <input id="c2bPool" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="'+(p.pool==null?'':p.pool)+'"></label>':'')+
     '<label class="ph-year">Nama Camat <input id="phCamat" maxlength="100" placeholder="Isi sebelum cetak" value="'+esc(phCamat||profileOfficer('camat'))+'"></label>'+
     '<label class="ph-year">Tanggal laporan <input id="phReportDate" type="date" max="9999-12-31" value="'+esc(phReportDate||today())+'"></label>'+
-    '<span class="ph-tools">'+(admin()?'<button type="button" class="secondary" id="c2bReset">Persentase bawaan</button>':'')+'<button type="button" id="phPrint">Cetak C2B</button></span></div>';
+    '<span class="ph-tools">'+(admin()?'<button type="button" class="secondary" id="c2bReset">Persentase bawaan</button>':'')+''+(canPrint()?'<button type="button" id="phPrint">Cetak C2B</button>':'')+'</span></div>';
   const note = '<p class="muted no-print rk-note">Pengumpulan diterima UPZ = total BIS Ramadhan menu Perhimpunan tahun '+esc(year)+' × bagian UPZ (bawaan 35%). '+(admin()?'Persentase pada kolom putih dapat diubah dan tersimpan di server. <span id="rkSaveStatus" role="status"></span>':'Persentase dikelola oleh admin.')+(rkPctFailure?' <b>'+esc(rkPctFailure)+'</b>':'')+'</p>';
   const kop = '<div class="ph-form rk-kop" aria-hidden="true"><div class="phf-tag">form C2B Kecamatan</div><div class="rk-kop-grid"><img src="logo-baznas.png" alt="">'+
     '<div class="rk-title">RENCANA PROGRAM PENDISTRIBUSIAN<br>DANA INFAK TERIKAT BIS RAMADHAN<br>TAHUN '+phHijriYear(year)+' H / '+esc(year)+' M<br><b>(WAJIB DISAMPAIKAN KEPADA BAZNAS KABUPATEN SUBANG)</b></div>'+
