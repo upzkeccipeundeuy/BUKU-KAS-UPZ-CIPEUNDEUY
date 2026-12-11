@@ -436,7 +436,7 @@ async function srDownload(d, btn) {
     root.style.zoom = '1'; // zoom tampilan HP membuat hasil PDF bergeser
     const nama = [d.jenis,d.hal].filter(Boolean).join(' - ').replace(/[\\/:*?"<>|]+/g,'-').trim() || 'Surat';
     await html2pdf().set({
-      margin:[6,20,15,20], filename:nama+'.pdf', image:{type:'jpeg',quality:.95},
+      margin:[5,20,15,20], filename:nama+'.pdf', image:{type:'jpeg',quality:.95},
       html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0},
       jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
       pagebreak:{mode:['css','legacy'],avoid:['tr','.sr-sign','.sr-ttd-r','.sr-meta','.sr-pk','.sr-cbi','p']}
