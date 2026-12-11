@@ -1832,3 +1832,20 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
 #loginDlg .login-hd .hd-l2{font-size:13.5px;font-weight:700;color:#fff}
 #loginDlg .login-hd .hd-l3{font-size:12.5px;font-style:italic;font-weight:500;color:#dff0e6}
 #loginDlg .login-hd .hd-l3::before{content:none}
+
+/* ---------- Kartu saldo di halaman BKU ---------- */
+.bku-saldo{margin:16px 0 4px;padding:18px 20px;border-radius:18px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#0d3426 0%,#14513b 60%,#1a6244 100%);box-shadow:inset 0 -3px 0 #c9a65b,0 8px 22px rgba(10,36,26,.18)}
+.bku-saldo:after{content:"";position:absolute;width:190px;height:190px;right:-60px;top:-70px;border-radius:50%;border:1px solid #ffffff2e;box-shadow:0 0 0 22px #ffffff0d}
+.bku-saldo>*{position:relative;z-index:1}
+.bku-saldo-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bku-saldo-lbl{font-size:13px;font-weight:600;color:#cfe6da;letter-spacing:.02em}
+.bku-saldo-per{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:#ffffff1f;border:1px solid #ffffff2e;text-transform:capitalize}
+.bku-saldo-val{margin:6px 0 14px;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.bku-saldo.minus .bku-saldo-val{color:#ffd2cc}
+.bku-saldo-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bku-saldo-row>div{padding:10px 12px;border-radius:12px;background:#ffffff14;border:1px solid #ffffff1f;min-width:0}
+.bku-saldo-row span{display:block;font-size:11.5px;color:#cfe6da}
+.bku-saldo-row b{display:block;margin-top:2px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:480px){.bku-saldo{padding:16px}.bku-saldo-val{font-size:26px}.bku-saldo-row b{font-size:13px}}
+@media print{.bku-saldo{display:none}}

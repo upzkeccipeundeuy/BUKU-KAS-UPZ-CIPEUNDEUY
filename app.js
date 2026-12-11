@@ -298,6 +298,14 @@ function ledger(list, actions, numbered=false) {
       (screen==='Pemasukan'||screen==='Pengeluaran'?' <button class="danger" data-delete="'+esc(r.id)+'">Hapus</button>':'')+'</td>':'')+'</tr>';
   }).join(''),actions?'ledger-table':'');
 }
+function bkuSaldoCard(data) {
+  // Kartu saldo: saldo = total pemasukan - total pengeluaran pada periode yang dipilih
+  const [masuk,keluar,saldo]=totals(data);
+  const label=/^\d{4}-\d{2}$/.test(month)?monthName.format(new Date(month+'-01T00:00:00Z')):'Semua periode';
+  return '<div class="bku-saldo'+(saldo<0?' minus':'')+'"><div class="bku-saldo-top"><span class="bku-saldo-lbl">Saldo Kas</span><span class="bku-saldo-per">'+esc(label)+'</span></div>'+
+    '<div class="bku-saldo-val">'+money(saldo)+'</div>'+
+    '<div class="bku-saldo-row"><div><span>Total Pemasukan</span><b>'+money(masuk)+'</b></div><div><span>Total Pengeluaran</span><b>'+money(keluar)+'</b></div></div></div>';
+}
 function bkuMonthly(data, transactions) {
   // Sort month summaries chronologically (January first), not newest first.
   const months = [...data].sort((a,b)=>String(a.bulan).localeCompare(String(b.bulan)));
@@ -851,7 +859,7 @@ function render() {
     content = bkuTabs()+reportPage();
   } else if(screen==='BKU') {
     content = '<section class="panel bku-panel">'+bkuTabs()+'<div class="bku-heading"><p class="crumb">BKU / Ringkasan</p><h1>BKU</h1><p class="muted">Ringkasan kas dan rincian transaksi per bulan, dimulai dari Januari.</p></div>'+
-      '<div class="toolbar no-print">'+filters()+'</div>'+
+      '<div class="toolbar no-print">'+filters()+'</div>'+bkuSaldoCard(data)+
       '<div class="bku-month-list">'+bkuMonthly(data,list)+'</div></section>';
   } else {
     const type = screen==='Pemasukan'?'debet':screen==='Pengeluaran'?'kredit':'';
