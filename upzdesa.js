@@ -190,7 +190,7 @@ function bindUd() {
     const kind = screen==='Pendistribusian Desa'?'pd':'ph';
     const {desa,year} = udCurrent(kind);
     const jenis = screen==='Rekap Laporan Desa' ? 'Rekap Laporan UPZ Desa Form C1' : UD_TXT[kind].crumb+' UPZ Desa Form '+UD_TXT[kind].form;
-    printNamed(jenis, desa&&desa.nama_desa, year?'Tahun '+year:'');
+    kecOpenPreview(jenis, desa&&desa.nama_desa, year?'Tahun '+year:'');
   });
   bindUdExcel();
   bindUdRk();
