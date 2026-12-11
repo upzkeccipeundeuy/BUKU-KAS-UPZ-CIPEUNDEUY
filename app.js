@@ -867,7 +867,7 @@ function render() {
   } else if(screen==='Login') {
     // Form login tampil sebagai pop up di atas Dashboard
     phDashEnsure();
-    content = dashboardPage()+'<dialog id="loginDlg" class="no-print" aria-label="Login Admin"><div class="login-shell"><div class="login-side login-hd"><div class="hd-brand"><img class="hd-logo" src="'+(document.getElementById('brandLogo')?.getAttribute('src')||'logo-baznas.png')+'" alt="" width="52" height="52"><div class="hd-id"><strong><span class="hd-l1">UNIT PENGUMPUL ZAKAT (UPZ)</span><span class="hd-l2">Kecamatan Cipeundeuy</span><span class="hd-l3">Kabupaten Subang</span></strong></div></div></div><section class="panel login"><h1>Login Admin</h1><p class="muted">Untuk admin kecamatan dan admin UPZ desa. Akun admin desa dibuat oleh admin kecamatan.</p><form id="login"><label>Email<input type="email" name="email" autocomplete="username" required></label><label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label><div id="loginError" role="alert"></div><button>Masuk</button><button type="button" class="secondary" id="demo">Coba Admin Demo</button><button type="button" class="secondary" id="loginTutup">Tutup</button></form></section></div></dialog>';
+    content = dashboardPage()+'<dialog id="loginDlg" class="no-print" aria-label="Login Admin"><div class="login-shell"><div class="login-side login-hd"><div class="hd-brand"><img class="hd-logo" src="'+(document.getElementById('brandLogo')?.getAttribute('src')||'logo-baznas.png')+'" alt="" width="52" height="52"><div class="hd-id"><strong><span class="hd-l1">UNIT PENGUMPUL ZAKAT (UPZ)</span><span class="hd-l2">Kecamatan Cipeundeuy</span><span class="hd-l3">Kabupaten Subang</span></strong></div></div></div><section class="panel login"><h1>Login Admin</h1><p class="muted">Untuk admin kecamatan dan admin UPZ desa. Akun admin desa dibuat oleh admin kecamatan.</p><form id="login"><label>Nama pengguna atau email<input type="text" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label><div id="loginError" role="alert"></div><button>Masuk</button><button type="button" class="secondary" id="demo">Coba Admin Demo</button><button type="button" class="secondary" id="loginTutup">Tutup</button></form></section></div></dialog>';
   } else if(suratGroup.includes(screen)) {
     content = suratPage();
   } else if(PH_KINDS[screen]) {
@@ -961,6 +961,7 @@ async function login(e) {
   const keluar = token => api('/auth/v1/logout?scope=local',{method:'POST',token}).catch(()=>{});
   try {
     const credentials = Object.fromEntries(new FormData(form));
+    credentials.email = adToEmail(credentials.email); // nama pengguna admin desa -> email internal
     const userSession = await api('/auth/v1/token?grant_type=password',{method:'POST',body:credentials});
     if(screen!=='Login' || simulated) {await keluar(userSession.access_token); throw Error('Akun ini tidak terdaftar sebagai admin.');}
     if(userSession.user?.id===ADMIN) {

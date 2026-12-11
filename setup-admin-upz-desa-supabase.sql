@@ -212,7 +212,7 @@ begin
     raise exception 'UPZ Desa tidak ditemukan.';
   end if;
   if exists (select 1 from auth.users where lower(email) = v_email) then
-    raise exception 'Email sudah terdaftar. Gunakan "tautkan akun yang sudah ada" bila akun dibuat lewat dashboard Supabase.';
+    raise exception 'Nama pengguna sudah dipakai. Gunakan "tautkan akun yang sudah ada" bila akun dibuat lewat dashboard Supabase.';
   end if;
 
   insert into auth.users (
