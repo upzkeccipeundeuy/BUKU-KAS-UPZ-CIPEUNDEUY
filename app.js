@@ -321,6 +321,24 @@ function bkuMonthly(data, transactions) {
   }).join('')+'</div>';
 }
 
+// Riwayat Pengeluaran dibagi per halaman
+const KREDIT_PER_PAGE = 5;
+let kreditPage = 1, kreditFilterKey = '';
+function pagedLedger(list) {
+  const key = [month,transactionSearch,transactionCategory].join('|');
+  if(key!==kreditFilterKey) {kreditFilterKey=key; kreditPage=1;}
+  const pages = Math.max(1,Math.ceil(list.length/KREDIT_PER_PAGE));
+  kreditPage = Math.min(Math.max(1,kreditPage),pages);
+  const start = (kreditPage-1)*KREDIT_PER_PAGE;
+  const rows = list.slice(start,start+KREDIT_PER_PAGE);
+  if(!list.length) return ledger(rows,true);
+  const btn = (page,label,off)=>'<button type="button" class="secondary" data-kpage="'+page+'"'+(off?' disabled':'')+'>'+label+'</button>';
+  return ledger(rows,true)+'<nav class="pager no-print" aria-label="Halaman riwayat transaksi">'+
+    btn(kreditPage-1,'Sebelumnya',kreditPage===1)+
+    '<span>Halaman '+kreditPage+' dari '+pages+'<small>'+(start+1)+'–'+(start+rows.length)+' dari '+list.length+' transaksi</small></span>'+
+    btn(kreditPage+1,'Berikutnya',kreditPage===pages)+'</nav>';
+}
+
 function publicLedger(data, type) {
   const grouped = new Map();
   for(const r of data) {
@@ -871,7 +889,7 @@ function render() {
     content = '<section class="panel">'+bkuTabs()+'<p class="crumb">BKU / '+esc(screen)+'</p><h1>'+esc(screen)+'</h1>'+
       '<div class="toolbar no-print">'+filters()+
       (admin()?'<button id="add">Tambah '+esc(type?screen:'Transaksi')+'</button>':'')+
-      '</div>'+(admin()?transactionFilters(type?list.filter(r=>Number(r[type])>0):list)+ledger(selection,true):publicLedger(data,screen))+'</section>';
+      '</div>'+(admin()?transactionFilters(type?list.filter(r=>Number(r[type])>0):list)+(screen==='Pengeluaran'?pagedLedger(selection):ledger(selection,true)):publicLedger(data,screen))+'</section>';
   }
   content = menuBack(screen)+content;
   $('page').innerHTML = content;
@@ -914,6 +932,10 @@ function render() {
   }
   $('demo')?.addEventListener('click',()=>{simulated=true;screen='Dashboard';loadProfile();refresh();});
   $('add')?.addEventListener('click',()=>edit());
+  document.querySelectorAll('[data-kpage]').forEach(b=>b.addEventListener('click',()=>{
+    kreditPage=Number(b.dataset.kpage); render();
+    document.querySelector('.ledger-table')?.closest('.scroll').scrollIntoView({block:'start'});
+  }));
   $('editProfile')?.addEventListener('click',editInstitution);
   $('editOfficers')?.addEventListener('click',editOfficers);
 }
