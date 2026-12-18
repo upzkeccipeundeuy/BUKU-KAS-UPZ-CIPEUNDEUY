@@ -395,6 +395,36 @@ function annualDashboard(compact=false) {
     '<p class="chart-footnote">Grafik menggunakan ringkasan transaksi yang tersedia pada sistem.</p></section>';
 }
 
+// Kartu ringkasan pengeluaran per kategori (kriteria). Klik kartu = saring riwayat menurut kategori itu.
+const CAT_COLORS = ['#176b4a','#2d5f93','#8a6a1f','#5f4a8b','#a23c37','#0c6b66','#b0561f','#6b7d2a'];
+const catPercent = new Intl.NumberFormat('id-ID',{maximumFractionDigits:1});
+function expenseCategoryCards(list) {
+  if(!list.length) return '';
+  const groups = new Map();
+  for(const r of list) {
+    const name = String(r.kriteria||'').trim() || 'Tanpa kategori';
+    const g = groups.get(name) || {cents:0,count:0};
+    g.cents += Math.round(Number(r.kredit)*100);
+    g.count += 1;
+    groups.set(name,g);
+  }
+  const grand = [...groups.values()].reduce((sum,g)=>sum+g.cents,0);
+  const sorted = [...groups].sort((a,b)=>b[1].cents-a[1].cents||a[0].localeCompare(b[0],'id'));
+  const label = /^\d{4}-\d{2}$/.test(month)?monthName.format(new Date(month+'-01T00:00:00Z')):'Semua periode';
+  const card = (name,g,index) => {
+    const pct = grand?g.cents/grand*100:0;
+    const on = transactionCategory===name;
+    return '<button type="button" class="cat-card'+(on?' on':'')+'" data-cat="'+esc(name)+'" aria-pressed="'+on+'" style="--c:'+CAT_COLORS[index%CAT_COLORS.length]+'">'+
+      '<span class="cat-name">'+esc(name)+'</span><strong>'+money(g.cents/100)+'</strong>'+
+      '<small>'+g.count+' transaksi · '+catPercent.format(pct)+'%</small>'+
+      '<i class="cat-bar" aria-hidden="true"><b style="width:'+Math.max(2,Math.round(pct))+'%"></b></i></button>';
+  };
+  const all = '<button type="button" class="cat-card cat-total'+(!transactionCategory?' on':'')+'" data-cat="" aria-pressed="'+(!transactionCategory)+'" style="--c:#103c2d">'+
+    '<span class="cat-name">Semua kategori</span><strong>'+money(grand/100)+'</strong>'+
+    '<small>'+list.length+' transaksi · '+sorted.length+' kategori</small><i class="cat-bar" aria-hidden="true"><b style="width:100%"></b></i></button>';
+  return '<div class="cat-summary no-print"><div class="cat-summary-head"><h2>Ringkasan per kategori</h2><span>'+esc(label)+'</span></div>'+
+    '<div class="cat-cards">'+all+sorted.map(([name,g],i)=>card(name,g,i)).join('')+'</div></div>';
+}
 function transactionFilters(list) {
   const categories=[...new Set(list.map(row=>row.kriteria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
   return '<div class="transaction-filters no-print"><label class="search-field">Cari transaksi<input id="transactionSearch" type="search" value="'+esc(transactionSearch)+'" placeholder="Nomor kwitansi, nama, uraian…"></label>'+
@@ -907,7 +937,7 @@ function render() {
     content = '<section class="panel">'+bkuTabs()+'<p class="crumb">BKU / '+esc(screen)+'</p><h1>'+esc(screen)+'</h1>'+
       '<div class="toolbar no-print">'+filters()+
       (admin()?'<button id="add">Tambah '+esc(type?screen:'Transaksi')+'</button>':'')+
-      '</div>'+(admin()?transactionFilters(type?list.filter(r=>Number(r[type])>0):list)+(screen==='Pengeluaran'?pagedLedger(selection):ledger(selection,true)):publicLedger(data,screen))+'</section>';
+      '</div>'+(admin()?(screen==='Pengeluaran'?expenseCategoryCards(list.filter(r=>Number(r.kredit)>0)):'')+transactionFilters(type?list.filter(r=>Number(r[type])>0):list)+(screen==='Pengeluaran'?pagedLedger(selection):ledger(selection,true)):publicLedger(data,screen))+'</section>';
   }
   content = menuBack(screen)+content;
   $('page').innerHTML = content;
@@ -916,6 +946,7 @@ function render() {
   $('dashboardYear')?.addEventListener('change',e=>{dashboardYear=e.target.value;render();});
   $('transactionSearch')?.addEventListener('change',e=>{transactionSearch=e.target.value;render();});
   $('transactionCategory')?.addEventListener('change',e=>{transactionCategory=e.target.value;render();});
+  document.querySelectorAll('.cat-card').forEach(btn=>btn.addEventListener('click',()=>{const name=btn.dataset.cat||'';transactionCategory=(transactionCategory===name)?'':name;render();}));
   $('all')?.addEventListener('click',()=>{month='';render();});
   $('print')?.addEventListener('click',()=>{if(canPrint()) kecOpenPreviewPotret(...reportPrintName());});
   $('phYear')?.addEventListener('change',e=>{phState[screen].year=e.target.value;render();});
