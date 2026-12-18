@@ -58,8 +58,8 @@ async function receiptPrintImage(href,title) {
     if(!tab) return false;
     tab.document.open();
     tab.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+
-      '<style>@page{size:A5 landscape;margin:0}html,body{margin:0;padding:0;background:#fff}'+
-      'img{display:block;width:100%;height:auto}@media print{img{width:210mm;height:147mm;object-fit:contain}}</style></head><body><img alt="Kwitansi"></body></html>');
+      '<style>@page{size:210mm 99mm;margin:0}html,body{margin:0;padding:0;background:#fff}'+
+      'img{display:block;width:100%;height:auto}@media print{img{width:210mm;height:99mm;object-fit:contain}}</style></head><body><img alt="Kwitansi"></body></html>');
     tab.document.close();
     const timg=tab.document.querySelector('img');
     await new Promise((resolve,reject)=>{timg.onload=resolve;timg.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));timg.src=href;});
@@ -74,8 +74,8 @@ async function receiptPrintImage(href,title) {
   const doc=frame.contentDocument;
   doc.open();
   doc.write('<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title>'+
-    '<style>@page{size:A5 landscape;margin:0}html,body{margin:0;padding:0;background:#fff;width:210mm;height:147mm;overflow:hidden}'+
-    'img{display:block;width:210mm;height:147mm;object-fit:contain}</style></head><body><img alt="Kwitansi"></body></html>');
+    '<style>@page{size:210mm 99mm;margin:0}html,body{margin:0;padding:0;background:#fff;width:210mm;height:99mm;overflow:hidden}'+
+    'img{display:block;width:210mm;height:99mm;object-fit:contain}</style></head><body><img alt="Kwitansi"></body></html>');
   doc.close();
   const img=doc.querySelector('img');
   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));img.src=href;});
@@ -156,7 +156,7 @@ async function buildReceipt(record, institution, asImage) {
   const canvas=document.createElement('canvas');
   const ctx=canvas.getContext('2d');
   const width=1000;
-  const left=34, right=966, valueX=328;
+  const left=30, right=970, valueX=290;
 
   function lines(text,maxWidth,font) {
     ctx.font=font;
@@ -178,10 +178,10 @@ async function buildReceipt(record, institution, asImage) {
     String(text).split(/\r?\n/).forEach(wrap);
     return output;
   }
-  const bodyFont='20px Arial';
-  const italicFont='italic 20px Arial';
-  const titleFont='bold 35px Arial';
-  const subFont='italic 19px Arial';
+  const bodyFont='16px Arial';
+  const italicFont='italic 16px Arial';
+  const titleFont='bold 27px Arial';
+  const subFont='italic 15px Arial';
   const logoSource=profileImage(info.foto);
   let logo;
   if(logoSource) {
@@ -189,26 +189,27 @@ async function buildReceipt(record, institution, asImage) {
     image.src=logoSource;
     await image.decode().then(()=>{logo=image;}).catch(()=>{});
   }
-  const headerCenter=logo?600:500;
-  const headerWidth=logo?690:880;
+  const headerCenter=logo?590:500;
+  const headerWidth=logo?720:900;
   const nameLines=lines(name,headerWidth,titleFont);
   const addressLines=info.alamat?lines(info.alamat,headerWidth,subFont):[];
-  const headerEnd=Math.max(160,43+nameLines.length*39+addressLines.length*23+18);
+  const headerEnd=Math.max(106,26+nameLines.length*31+addressLines.length*19+14);
   const details=[
     ['Nomor Bukti',record.no_kwitansi || '—'],
     ['Sudah Terima Dari',incoming?party:(defaultName?'UPZ KECAMATAN CIPEUNDEUY':info.nama)],
     ['Terbilang',value.words,'box',italicFont],
     [incoming?'Uraian Penerimaan':'Untuk Pembayaran',record.uraian || '—','box'],
-    ['Sejumlah','Rp '+value.digits,'amount','bold italic 20px Arial']
-  ].map(([label,text,style,font=bodyFont])=>({label,style,font,rows:lines(text,style==='amount'?330:right-valueX-25,font)}));
-  const detailsEnd=headerEnd+65+details.reduce((height,field)=>height+Math.max(38,field.rows.length*25+14),0)+10;
+    ['Sejumlah','Rp '+value.digits,'amount','bold italic 16px Arial']
+  ].map(([label,text,style,font=bodyFont])=>({label,style,font,rows:lines(text,style==='amount'?300:right-valueX-25,font)}));
+  const detailsEnd=headerEnd+44+details.reduce((height,field)=>height+Math.max(31,field.rows.length*20+11),0)+6;
   const signatures=[
     ['Menyetujui','Ketua UPZ',officer('ketua')],
     [incoming?'Penerima Dana':'Lunas Bayar','Bendahara UPZ',officer('bendahara')],
     ['Cipeundeuy, '+date,incoming?'Yang Menyerahkan':'Yang Menerima',party==='—'?'':party]
-  ].map(([top,role,person])=>({top,role,name:lines(person||'',270,'bold 18px Arial')}));
-  const signatureHeight=150+Math.max(...signatures.map(s=>s.name.length))*22;
-  const height=Math.max(705,detailsEnd+signatureHeight+14);
+  ].map(([top,role,person])=>({top,role,name:lines(person||'',250,'bold 16px Arial')}));
+  const signatureHeight=102+Math.max(...signatures.map(s=>s.name.length))*19+20;
+  // A4 dibagi 3 = 210 x 99 mm -> rasio 1000 : 471
+  const height=Math.max(471,detailsEnd+signatureHeight);
   canvas.width=width*2;
   canvas.height=height*2;
   ctx.scale(2,2);
@@ -218,46 +219,46 @@ async function buildReceipt(record, institution, asImage) {
   ctx.strokeStyle='black';
   ctx.lineWidth=2;
   ctx.textBaseline='top';
-  ctx.strokeRect(14,14,width-28,height-28);
+  ctx.strokeRect(10,10,width-20,height-20);
 
-  function textRows(values,x,y,font,align='left',spacing=25) {
+  function textRows(values,x,y,font,align='left',spacing=20) {
     ctx.font=font;
     ctx.textAlign=align;
     values.forEach((text,i)=>ctx.fillText(text,x,y+i*spacing));
   }
-  function separator(y) {ctx.beginPath();ctx.moveTo(14,y);ctx.lineTo(width-14,y);ctx.stroke();}
+  function separator(y) {ctx.beginPath();ctx.moveTo(10,y);ctx.lineTo(width-10,y);ctx.stroke();}
   if(logo) {
-    const scale=Math.min(170/logo.width,112/logo.height);
-    ctx.drawImage(logo,138-logo.width*scale/2,32,logo.width*scale,logo.height*scale);
+    const scale=Math.min(130/logo.width,80/logo.height);
+    ctx.drawImage(logo,110-logo.width*scale/2,24,logo.width*scale,logo.height*scale);
   }
-  textRows(nameLines,headerCenter,44,titleFont,'center',39);
-  textRows(addressLines,headerCenter,47+nameLines.length*39,subFont,'center',23);
+  textRows(nameLines,headerCenter,26,titleFont,'center',31);
+  textRows(addressLines,headerCenter,28+nameLines.length*31,subFont,'center',19);
   separator(headerEnd);
-  textRows([incoming?'KWITANSI PENERIMAAN':'KWITANSI PEMBAYARAN'],500,headerEnd+13,'bold 32px Arial','center');
-  let y=headerEnd+65;
+  textRows([incoming?'KWITANSI PENERIMAAN':'KWITANSI PEMBAYARAN'],500,headerEnd+8,'bold 24px Arial','center');
+  let y=headerEnd+44;
   for(const field of details) {
-    textRows([field.label],left,y+7,bodyFont);
-    textRows([':'],valueX-18,y+7,bodyFont);
-    const rowHeight=Math.max(38,field.rows.length*25+14);
+    textRows([field.label],left,y+6,bodyFont);
+    textRows([':'],valueX-16,y+6,bodyFont);
+    const rowHeight=Math.max(31,field.rows.length*20+11);
     if(field.style) {
-      const boxWidth=field.style==='amount'?350:right-valueX;
+      const boxWidth=field.style==='amount'?320:right-valueX;
       if(field.style==='amount') {
         ctx.fillStyle='#e3e3e3';
-        ctx.fillRect(valueX,y,boxWidth,rowHeight-6);
+        ctx.fillRect(valueX,y,boxWidth,rowHeight-5);
         ctx.fillStyle='black';
       }
       ctx.lineWidth=1.3;
-      ctx.strokeRect(valueX,y,boxWidth,rowHeight-6);
+      ctx.strokeRect(valueX,y,boxWidth,rowHeight-5);
     }
-    textRows(field.rows,valueX+10,y+7,field.font);
+    textRows(field.rows,valueX+10,y+6,field.font);
     y+=rowHeight;
   }
   separator(detailsEnd);
   signatures.forEach((signature,i)=>{
     const x=[170,500,830][i];
-    textRows([signature.top,signature.role],x,detailsEnd+14,bodyFont,'center');
-    ctx.beginPath();ctx.moveTo(x-110,detailsEnd+126);ctx.lineTo(x+110,detailsEnd+126);ctx.stroke();
-    textRows(signature.name,x,detailsEnd+132,'bold 18px Arial','center',22);
+    textRows([signature.top,signature.role],x,detailsEnd+10,bodyFont,'center');
+    ctx.beginPath();ctx.moveTo(x-100,detailsEnd+98);ctx.lineTo(x+100,detailsEnd+98);ctx.stroke();
+    textRows(signature.name,x,detailsEnd+102,'bold 16px Arial','center',19);
   });
   const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.94));
   if(!jpeg) throw Error('Gambar kwitansi tidak dapat dibuat.');
@@ -281,13 +282,13 @@ function receiptPdf(image,width,height) {
     content.forEach(add);
     add('\nendobj\n');
   }
-  const scale=Math.min(595/width,420/height);
+  const scale=Math.min(595/width,281/height);
   const w=(width*scale).toFixed(3), h=(height*scale).toFixed(3);
-  const draw='q '+w+' 0 0 '+h+' '+((595-w)/2).toFixed(3)+' '+((420-h)/2).toFixed(3)+' cm /Receipt Do Q\n';
+  const draw='q '+w+' 0 0 '+h+' '+((595-w)/2).toFixed(3)+' '+((281-h)/2).toFixed(3)+' cm /Receipt Do Q\n';
   add('%PDF-1.4\n');
   object('<< /Type /Catalog /Pages 2 0 R >>');
   object('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
-  object('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 420] /Resources << /XObject << /Receipt 4 0 R >> >> /Contents 5 0 R >>');
+  object('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 281] /Resources << /XObject << /Receipt 4 0 R >> >> /Contents 5 0 R >>');
   object('<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+
     ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+image.length+' >>\nstream\n',image,'\nendstream');
   object('<< /Length '+draw.length+' >>\nstream\n',draw,'endstream');
