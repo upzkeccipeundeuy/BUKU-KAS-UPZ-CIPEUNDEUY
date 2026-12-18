@@ -40,6 +40,9 @@ Konfigurasi Supabase yang sudah ada pada `app.js` dipertahankan agar aplikasi te
 - `profile.js` — profil lembaga dan susunan pengurus.
 - `receipt.js` — pembuatan kwitansi PDF.
 - `report.js` — filter dan penyusunan laporan untuk cetak/simpan PDF.
+- `theme.css` — gaya lapisan atas (token, dashboard, grafik, tabel, navigasi).
+- `charts.js` — grafik interaktif (batang, donat, tooltip) dan ekspor transaksi.
+- `ui.js` — interaksi: breadcrumb, sidebar, Ctrl+K, panel detail transaksi.
 - `CATATAN-REDESAIN-UI.md` — ringkasan perubahan dan saran pengembangan.
 
 ## Catatan kompatibilitas

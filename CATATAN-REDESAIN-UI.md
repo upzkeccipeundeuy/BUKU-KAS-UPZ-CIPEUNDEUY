@@ -47,3 +47,28 @@ Catatan: data transaksi tidak dimigrasikan atau diubah. Grafik memakai ringkasan
 - Tiap sub menu jenis hanya menampilkan surat sejenis; formulir admin otomatis memakai jenis tersebut.
 - Perubahan di `app.js`, `surat.js`, `style.css`. Tidak ada perubahan tabel Supabase.
 - Formulir isian dipisah per sub menu: tiap jenis surat punya isian sendiri (Undangan: acara/hari/waktu/tempat + penutup; Permohonan dan Pemberitahuan: penutup; Keterangan: identitas yang diterangkan; Tugas dan Berita Acara seperti sebelumnya). Jenis **Surat Keterangan** kini punya tata letak cetak sendiri. Data tetap disimpan di tabel `surat` (kolom `detail`), tanpa perubahan SQL.
+
+## Pembaruan tampilan v2 (Desember 2026)
+**1. Keadaan kosong, Profil, toolbar**
+- Dashboard: bila data tahun terpilih kosong, tampil kartu "Data tahun … belum dipublikasikan" (bukan deretan Rp 0). Baris profil yang belum diisi disembunyikan untuk publik; admin melihat tautan "Lengkapi profil lembaga".
+- Profil: logo BAZNAS sebagai bawaan, kartu pengurus beravatar inisial, meter "Kelengkapan profil" (admin), keadaan kosong yang jelas. Kolom "—" kosong tidak lagi ditampilkan.
+- Perhimpunan/Pendistribusian: toolbar dirapikan; Nama Camat dan Tanggal laporan dipindah ke menu "Cetak Form A2/B2".
+
+**2. Grafik interaktif** (`charts.js`, tanpa pustaka luar)
+- Batang berpasangan per jenis dana + donat proporsi (ganti Pengumpulan/Pendistribusian), tooltip hover/fokus/sentuh, legenda yang bisa diklik, animasi.
+- Panel baru "Arus Kas Bulanan" (pemasukan vs pengeluaran per bulan dari ringkasan BKU).
+- Angka KPI beranimasi; perbandingan dengan tahun sebelumnya tetap ada.
+
+**3. Interaksi tabel transaksi (BKU)**
+- Filter periode berupa chip (Semua, Bulan ini, 3 bulan terakhir, Tahun ini) + pilih bulan.
+- Ringkasan hasil (jumlah, total, terbesar), urut kolom (klik judul kolom), ekspor Excel/CSV, tombol Cetak.
+- Tombol Edit/Kwitansi/Hapus dipindah ke menu ⋯; klik baris membuka panel detail di samping.
+- Tombol Simpan menampilkan spinner; baris yang baru disimpan disorot.
+
+**Navigasi**: breadcrumb seragam, kartu pengguna + tombol ciutkan di sidebar, pencarian cepat **Ctrl+K** (halaman, transaksi, surat), transisi halaman halus.
+
+**4. Kerapian kode**
+- `ui-polish.css`, `ui-pro.css`, `admin-desa.css` + gaya baru digabung menjadi `theme.css`; `ui-polish.js`, `ui-pro.js` + logika baru menjadi `ui.js`. `index.html` kini memuat: `style.css`, `theme.css`, `charts.js`, … `app.js`, `ui.js`.
+- Berkas yang tidak dipakai (`apps.js`, `upz.js`, `style (1).css`, `tampilan-baru.css`, `login-baru.*`, `config.js`, dan dua gambar tak terpakai) dipindah ke folder `_arsip/`; folder itu aman dihapus setelah Anda yakin.
+- Catatan: `style.css` masih memakai banyak `!important`; merapikannya sebaiknya bertahap sambil menguji tiap halaman.
+- Tidak ada perubahan pada Supabase, login, atau skema data.

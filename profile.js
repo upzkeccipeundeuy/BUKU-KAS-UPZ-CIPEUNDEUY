@@ -151,7 +151,7 @@ function profilePage() {
   const photo = profileImage(info.foto);
   const canEdit = admin() && profileState === 'ready';
   const officersList = profile.pengurus || [];
-  const fact = (label,value) => value ? '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>' : '';
+  const fact = (label,value) => value && value!=='—' ? '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>' : '';
   const mapUrl = profileMapUrl(info);
   const waUrl = profileWhatsappUrl(info.whatsapp || info.telepon);
   const facts = fact('Alamat',esc(profileAddress(info.alamat)))+fact('Wilayah kerja',esc(info.wilayah))+
@@ -160,9 +160,13 @@ function profilePage() {
   const actions = (waUrl?'<a class="btn-link" href="'+esc(waUrl)+'" target="_blank" rel="noopener noreferrer">Hubungi via WhatsApp</a>':'')+
     (mapUrl?'<a class="btn-link secondary" href="'+esc(mapUrl)+'" target="_blank" rel="noopener noreferrer">Lihat di peta</a>':'');
   const showPhone = admin();
-  const officerTable = list => makeTable(['No.','Jabatan','Nama'].concat(showPhone?['No. HP (hanya admin)']:[]),
-    list.map((entry,index)=>'<tr><td>'+(index+1)+'</td><td>'+esc(entry.jabatan)+'</td><td>'+esc(entry.nama || '—')+'</td>'+
-      (showPhone?'<td>'+esc(privateContacts[entry.id] || '—')+'</td>':'')+'</tr>').join(''));
+  const officerTable = list => '<div class="officer-cards">'+list.map(entry=>{
+    const nm=String(entry.nama||'').trim();
+    const ini=nm?nm.replace(/^(H\.|Hj\.|Drs\.|Dr\.|Ir\.|Ust\.|KH\.?)\s*/i,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase():'?';
+    const tel=showPhone?String(privateContacts[entry.id]||'').trim():'';
+    return '<article class="officer-card'+(nm?'':' is-empty')+'"><span class="officer-av" aria-hidden="true">'+esc(ini)+'</span><div class="officer-body"><small>'+esc(entry.jabatan)+'</small><strong>'+(nm?esc(nm):'Belum diisi')+'</strong>'+
+      (tel?'<a class="officer-tel" href="tel:'+esc(tel.replace(/[^\d+]/g,''))+'" title="No. HP, hanya terlihat oleh admin">'+esc(tel)+'</a>':'')+'</div></article>';
+  }).join('')+'</div>';
   const normalizedOfficers = officersNormalized(officersList);
   const officers = officerSections.map(section=>{
     const list = normalizedOfficers.filter(entry=>entry.bagian===section.key);
@@ -181,20 +185,24 @@ function profilePage() {
     fact('Bank',esc(info.rek_bank))+'<div><dt>Nomor rekening</dt><dd><span class="rek-number" id="rekNumber">'+esc(info.rek_nomor)+'</span> <button type="button" class="secondary copy-btn" id="copyRek">Salin</button></dd></div>'+
     fact('Atas nama',esc(info.rek_nama))+'</dl></section>' : '';
   const updated = info.diperbarui ? new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(new Date(info.diperbarui)) : '';
-  return '<div class="profile-layout"><div><h1>Profil Lembaga</h1></div>'+
+  const checks=[['Deskripsi',info.deskripsi],['Alamat',info.alamat],['Wilayah kerja',info.wilayah],['Telepon',info.telepon],['Email',info.email],['Jam layanan',info.jam_layanan],['Visi & misi',info.misi],['Logo/foto',photo],['Rekening',info.rek_nomor],['Pengurus',normalizedOfficers.some(o=>String(o.nama||'').trim())]];
+  const done=checks.filter(c=>c[1]).length, missing=checks.filter(c=>!c[1]).map(c=>c[0]);
+  const completeness=canEdit&&missing.length?'<div class="v2-complete" role="status"><div class="v2-complete-top"><strong>Kelengkapan profil '+done+'/'+checks.length+'</strong><span>'+Math.round(done/checks.length*100)+'%</span></div>'+
+    '<div class="db-meter"><i style="width:'+(done/checks.length*100)+'%"></i></div><p>Belum diisi: '+esc(missing.join(', '))+'.</p></div>':'';
+  return '<div class="profile-layout"><div><h1>Profil Lembaga</h1></div>'+completeness+
     (profileState==='loading'?'<p role="status">Memuat profil…</p>':'')+
     (profileState==='error'?'<p class="muted">Profil tersimpan belum dapat dimuat.'+
       (admin()?' Jalankan <a href="setup-profil-supabase.sql" download>setup-profil-supabase.sql</a> di Supabase SQL Editor, lalu buka lagi menu Profil.':'')+'</p>':'')+
     '<section class="panel"><div class="toolbar"><h2>Identitas Lembaga</h2>'+
     (canEdit?'<button id="editProfile">Edit Identitas</button>':'')+'</div>'+
-    '<div class="institution"><div class="institution-photo">'+(photo?'<img src="'+esc(photo)+'" alt="Foto atau logo '+esc(info.nama)+'">':'<span aria-hidden="true">▤</span>')+
+    '<div class="institution"><div class="institution-photo">'+(photo?'<img src="'+esc(photo)+'" alt="Foto atau logo '+esc(info.nama)+'">':'<img class="is-default" src="logo-baznas.png" alt="Logo BAZNAS">')+
     '</div><div><h3>'+esc(info.nama)+'</h3><p class="institution-description">'+esc(info.deskripsi || '')+'</p>'+
     visionMission+
     (facts?'<dl class="profile-facts">'+facts+'</dl>':'')+(actions?'<div class="profile-actions">'+actions+'</div>':'')+'</div></div></section>'+
     rekening+
     '<section class="panel"><div class="toolbar"><div><h2>Susunan Pengurus</h2>'+(legal?'<p class="muted legal-line">'+legal+'</p>':'')+'</div>'+
     (canEdit?'<button id="editOfficers">Edit Pengurus</button>':'')+'</div>'+
-    (officers||'<p class="muted">Susunan pengurus belum tersedia.</p>')+'</section>'+
+    (officers||emptyState('Susunan pengurus belum tersedia',canEdit?'Klik “Edit Pengurus” untuk mengisi susunan pengurus UPZ.':'Informasi pengurus akan tampil setelah profil dilengkapi.'))+'</section>'+
     (updated?'<p class="muted profile-updated">Terakhir diperbarui: '+esc(updated)+'</p>':'')+'</div>';
 }
 

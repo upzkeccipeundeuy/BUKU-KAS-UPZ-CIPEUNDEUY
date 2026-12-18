@@ -161,6 +161,7 @@ const PH_MONEY = ['zakat_fitrah','bis_ramadhan','zakat_mal','infak_umum','fidyah
 const PH_SUM = ['jumlah_jiwa','zakat_fitrah','beras_kg','bis_ramadhan','zakat_mal','infak_umum','fidyah'];
 const phJumlah = r => PH_MONEY.reduce((sum,key)=>sum+Number(r[key]||0),0);
 let screen = 'Dashboard', month = '', dashboardYear = today().slice(0,4), transactionSearch = '', transactionCategory = '', rows = [], summary = [], session, simulated = false, loading = true, failure = '', generation = 0;
+let rangeFrom = '', txSort = {key:'',dir:1}, txExportList = [], txExportLabel = '', v2Flash = '';
 const admin = () => simulated || session?.user?.id === ADMIN;
 /* Admin UPZ Desa: akun dibuat admin kecamatan, tertaut ke satu desa lewat tabel upz_desa_admin.
    admin() tetap hanya untuk admin kecamatan (dan demo); admin desa memakai desaMode(). */
@@ -261,8 +262,22 @@ function go(name) {
   else if(rekapGroup.includes(name)) {loadPh('Pendistribusian');loadPh('Perhimpunan');loadRekapPct();}
   else render();
 }
+function shiftMonth(ym,delta) {
+  const d=new Date(ym+'-01T00:00:00Z'); d.setUTCMonth(d.getUTCMonth()+delta);
+  return d.toISOString().slice(0,7);
+}
+/* Periode aktif: satu bulan (month) atau "sejak bulan X" (rangeFrom) */
+const inPeriod = date => month ? String(date).startsWith(month) : !rangeFrom || String(date).slice(0,7)>=rangeFrom;
+const periodLabel = () => /^\d{4}-\d{2}$/.test(month) ? monthName.format(new Date(month+'-01T00:00:00Z'))
+  : rangeFrom ? 'Sejak '+monthName.format(new Date(rangeFrom+'-01T00:00:00Z')) : 'Semua periode';
 function filters() {
-  return '<label class="no-print">Periode <input id="period" type="month" value="'+esc(month)+'"></label><button class="secondary no-print" id="all">Semua periode</button>';
+  const now=today().slice(0,7), yr=now.slice(0,4), m3=shiftMonth(now,-2);
+  const active = month ? (month===now?'m1':'pick') : rangeFrom===m3?'m3' : rangeFrom===yr+'-01'?'y' : rangeFrom?'':'all';
+  const chip=(k,l)=>'<button type="button" class="v2-chip'+(active===k?' on':'')+'" data-range="'+k+'" aria-pressed="'+(active===k)+'">'+l+'</button>';
+  const months=[...new Set([...summary.map(r=>String(r.bulan).slice(0,7)),...(month?[month]:[])])].sort().reverse();
+  const pick='<label class="v2-pick no-print"><span class="sr-only">Pilih bulan</span><select id="period" aria-label="Pilih bulan">'+
+    '<option value="">Pilih bulan…</option>'+months.map(m=>'<option value="'+m+'" '+(m===month?'selected':'')+'>'+monthName.format(new Date(m+'-01T00:00:00Z'))+'</option>').join('')+'</select></label>';
+  return '<div class="v2-filterbar no-print" role="group" aria-label="Filter periode">'+chip('all','Semua')+chip('m1','Bulan ini')+chip('m3','3 bulan terakhir')+chip('y','Tahun ini')+pick+'</div>';
 }
 function totals(data) {
   const d = data.reduce((sum,r)=>sum+Math.round(Number(r.debet)*100),0)/100;
@@ -299,22 +314,24 @@ function ledger(list, actions, numbered=false, offset=0, hideKwitansi=false) {
   const amt=(v,cls)=>Number(v)>0?'<td class="money '+cls+'">'+money(v)+'</td>':'<td class="money zero">—</td>';
   return makeTable(columns,list.map(r=>{
     let i=numbered?1:0;
-    return '<tr>'+
+    return '<tr'+(actions?' data-row="'+esc(r.id)+'" class="v2-row"':'')+'>'+
     (numbered?'<td class="report-sequence">'+(r.id == null?'—':++sequence)+'</td>':'')+
     (hideKwitansi?'':'<td'+lab(i++)+'>'+esc(r.no_kwitansi)+'</td>')+'<td'+lab(i++)+'>'+esc(r.penerima)+'</td><td'+lab(i++)+'>'+esc(r.tanggal)+'</td>'+
     '<td'+lab(i++)+'>'+(actions?badge(r.kriteria):esc(r.kriteria))+'</td><td'+lab(i++)+'>'+esc(r.uraian)+'</td>'+
     (actions?amt(r.debet,'in').replace('<td','<td'+lab(i++)):'<td class="money">'+money(r.debet)+'</td>')+
     (actions?amt(r.kredit,'out').replace('<td','<td'+lab(i++)):'<td class="money">'+money(r.kredit)+'</td>')+
     '<td class="money"'+(actions?lab(i++):'')+'>'+money(r.saldo)+'</td>'+
-    (actions?'<td class="receipt-actions"><button class="secondary" data-edit="'+esc(r.id)+'">Edit</button> '+
-      '<button class="secondary" data-receipt="'+esc(r.id)+'">Kwitansi</button>'+
-      (screen==='Pemasukan'||screen==='Pengeluaran'?' <button class="danger" data-delete="'+esc(r.id)+'">Hapus</button>':'')+'</td>':'')+'</tr>';
+    (actions?'<td class="receipt-actions"><div class="v2-acts">'+
+      '<button type="button" class="v2-kebab" aria-haspopup="menu" aria-expanded="false" aria-label="Aksi transaksi" title="Aksi">\u22EF</button>'+
+      '<div class="v2-menu" role="menu"><button type="button" role="menuitem" class="secondary" data-edit="'+esc(r.id)+'">Edit</button>'+
+      '<button type="button" role="menuitem" class="secondary" data-receipt="'+esc(r.id)+'">Kwitansi</button>'+
+      (screen==='Pemasukan'||screen==='Pengeluaran'?'<button type="button" role="menuitem" class="danger" data-delete="'+esc(r.id)+'">Hapus</button>':'')+'</div></div></td>':'')+'</tr>';
   }).join(''),(actions?'ledger-table ledger-'+(screen==='Pengeluaran'?'out':screen==='Pemasukan'?'in':'all'):'')+(hideKwitansi?'tbl-nokw':''));
 }
 function bkuSaldoCard(data) {
   // Kartu saldo: saldo = total pemasukan - total pengeluaran pada periode yang dipilih
   const [masuk,keluar,saldo]=totals(data);
-  const label=/^\d{4}-\d{2}$/.test(month)?monthName.format(new Date(month+'-01T00:00:00Z')):'Semua periode';
+  const label=periodLabel();
   return '<div class="bku-saldo'+(saldo<0?' minus':'')+'"><div class="bku-saldo-top"><span class="bku-saldo-lbl">Saldo Kas</span><span class="bku-saldo-per">'+esc(label)+'</span></div>'+
     '<div class="bku-saldo-val">'+money(saldo)+'</div>'+
     '<div class="bku-saldo-row"><div><span>Total Pemasukan</span><b>'+money(masuk)+'</b></div><div><span>Total Pengeluaran</span><b>'+money(keluar)+'</b></div></div></div>';
@@ -346,7 +363,7 @@ function bkuHistory(data, transactions) {
   // Akses umum: hanya ringkasan per bulan karena rincian transaksi tidak ditampilkan.
   if(!admin()) return bkuMonthly(data,transactions);
   const sorted=[...transactions].sort(kwitansiSort);
-  if(month!==ringkasanKey) {ringkasanKey=month; ringkasanPage=1;}
+  if(month+rangeFrom!==ringkasanKey) {ringkasanKey=month+rangeFrom; ringkasanPage=1;}
   const pages=Math.max(1,Math.ceil(sorted.length/RINGKASAN_PER_PAGE));
   ringkasanPage=Math.min(Math.max(1,ringkasanPage),pages);
   const start=(ringkasanPage-1)*RINGKASAN_PER_PAGE;
@@ -355,7 +372,7 @@ function bkuHistory(data, transactions) {
   const pager=sorted.length?'<nav class="pager no-print" aria-label="Halaman riwayat transaksi">'+pbtn(ringkasanPage-1,'Sebelumnya',ringkasanPage===1)+
     '<span>Halaman '+ringkasanPage+' dari '+pages+'<small>'+(start+1)+'–'+(start+rows.length)+' dari '+sorted.length+' transaksi</small></span>'+
     pbtn(ringkasanPage+1,'Berikutnya',ringkasanPage===pages)+'</nav>':'';
-  const label=/^\d{4}-\d{2}$/.test(month)?monthName.format(new Date(month+'-01T00:00:00Z')):'Semua periode';
+  const label=periodLabel();
   return '<section class="bku-history"><div class="bku-history-head"><div><h2>Riwayat Transaksi</h2><p>Diurutkan dari nomor kwitansi terkecil · 5 transaksi per halaman</p></div>'+
     '<span class="bku-history-meta">'+esc(label)+' · '+sorted.length+' transaksi</span></div>'+
     (sorted.length?ledger(rows,false,true,start)+pager:'<p class="muted bku-public-note">Tidak ada transaksi pada periode ini.</p>')+'</section>';
@@ -365,7 +382,7 @@ function bkuHistory(data, transactions) {
 const KREDIT_PER_PAGE = 5;
 let kreditPage = 1, kreditFilterKey = '';
 function pagedLedger(list) {
-  const key = [month,transactionSearch,transactionCategory].join('|');
+  const key = [month,rangeFrom,transactionSearch,transactionCategory,txSort.key,txSort.dir].join('|');
   if(key!==kreditFilterKey) {kreditFilterKey=key; kreditPage=1;}
   const pages = Math.max(1,Math.ceil(list.length/KREDIT_PER_PAGE));
   kreditPage = Math.min(Math.max(1,kreditPage),pages);
@@ -437,7 +454,7 @@ function expenseCategoryCards(list) {
   }
   const grand = [...groups.values()].reduce((sum,g)=>sum+g.cents,0);
   const sorted = [...groups].sort((a,b)=>b[1].cents-a[1].cents||a[0].localeCompare(b[0],'id'));
-  const label = /^\d{4}-\d{2}$/.test(month)?monthName.format(new Date(month+'-01T00:00:00Z')):'Semua periode';
+  const label=periodLabel();
   const card = (name,g,index) => {
     const pct = grand?g.cents/grand*100:0;
     const on = screen!=='BKU' && transactionCategory===name;
@@ -451,6 +468,14 @@ function expenseCategoryCards(list) {
     '<small>'+list.length+' transaksi · '+sorted.length+' kategori</small><i class="cat-bar" aria-hidden="true"><b style="width:100%"></b></i></button>';
   return '<div class="cat-summary no-print"><div class="cat-summary-head"><div><h2>Ringkasan per kategori</h2>'+(screen==='BKU'?'<p class="cat-hint">Klik kartu untuk melihat transaksinya di menu Pengeluaran</p>':'')+'</div><span>'+esc(label)+'</span></div>'+
     '<div class="cat-cards">'+all+sorted.map(([name,g],i)=>card(name,g,i)).join('')+'</div></div>';
+}
+function txSummary(list,type) {
+  const [masuk,keluar]=totals(list);
+  const big=list.reduce((m,r)=>Math.max(m,Number(type==='kredit'?r.kredit:r.debet)||0),0);
+  const st=(l,v,c='')=>'<div class="v2-stat '+c+'"><span>'+l+'</span><strong>'+v+'</strong></div>';
+  return '<div class="v2-stats no-print" aria-label="Ringkasan hasil">'+st('Transaksi',list.length+' data')+
+    (type!=='kredit'?st('Total Pemasukan',money(masuk),'in'):'')+(type!=='debet'?st('Total Pengeluaran',money(keluar),'out'):'')+
+    (type?st('Terbesar',money(big)):st('Selisih',money(masuk-keluar),masuk-keluar<0?'out':'in'))+'</div>';
 }
 function transactionFilters(list) {
   const categories=[...new Set(list.map(row=>row.kriteria).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
@@ -554,6 +579,7 @@ function dashboardPage() {
   P.year=D.year=year;
   const busy=P.loading||D.loading, bad=!!(P.failure||D.failure);
   const pl=P.rows.filter(r=>String(r.tahun)===year), dl=D.rows.filter(r=>String(r.tahun)===year);
+  const empty=!busy&&!bad&&!pl.length&&!dl.length;
   const sum=(l,f)=>l.reduce((t,r)=>t+f(r),0);
   const pTot=sum(pl,phJumlah), dTot=sum(dl,phJumlah);
   const pJiwa=sum(pl,r=>Number(r.jumlah_jiwa||0)), dJiwa=sum(dl,r=>Number(r.jumlah_jiwa||0));
@@ -565,7 +591,7 @@ function dashboardPage() {
 
   const kpi=(cls,icon,label,value,note,extra='')=>'<article class="db-kpi '+cls+'"><span class="db-kpi-ico" aria-hidden="true">'+svgIcon(icon)+'</span>'+
     '<div class="db-kpi-body"><span class="db-kpi-label">'+label+'</span><strong class="db-kpi-val">'+value+'</strong><small>'+note+'</small>'+extra+'</div></article>';
-  const kpis='<section class="db-kpis" aria-label="Ringkasan utama">'+
+  const kpis=empty?'':'<section class="db-kpis" aria-label="Ringkasan utama">'+
     kpi('in','Perhimpunan','Total Pengumpulan',val(money(pTot)),val(angka.format(pJiwa)+' jiwa muzaki · '+pl.length+' UPZ'+yoy(P.rows,pTot)))+
     kpi('out','Pendistribusian','Total Pendistribusian',val(money(dTot)),val(angka.format(dJiwa)+' jiwa mustahik · '+dl.length+' UPZ'+yoy(D.rows,dTot)))+
     kpi('net','Selisih','Selisih Dana',val(money(pTot-dTot)),'Pengumpulan dikurangi pendistribusian')+
@@ -573,28 +599,47 @@ function dashboardPage() {
       '<div class="db-meter" role="img" aria-label="Rasio penyaluran '+Math.round(ratio)+' persen"><i style="width:'+(busy||bad?0:ratio)+'%"></i></div>')+
     '</section>';
 
-  /* Komposisi per jenis dana */
-  const peak=Math.max(1,...PH_COMPONENTS.flatMap(([k])=>[sum(pl,r=>Number(r[k]||0)),sum(dl,r=>Number(r[k]||0))]));
-  const compRows=PH_COMPONENTS.map(([k,label])=>{
-    const a=sum(pl,r=>Number(r[k]||0)), b=sum(dl,r=>Number(r[k]||0));
-    if(!a&&!b) return '<li class="db-comp zero"><span class="db-comp-name">'+label+'</span><span class="db-comp-none">Rp 0 (belum ada transaksi)</span></li>';
-    return '<li class="db-comp"><span class="db-comp-name">'+label+'</span><div class="db-comp-bars">'+
-      '<div class="db-comp-line"><span class="db-track"><i class="in" style="width:'+(a/peak*100)+'%"></i></span><b>'+money(a)+'</b></div>'+
-      '<div class="db-comp-line"><span class="db-track"><i class="out" style="width:'+(b/peak*100)+'%"></i></span><b>'+money(b)+'</b></div></div></li>';
-  }).join('');
+  /* Komposisi per jenis dana: batang berpasangan interaktif + donat proporsi */
   const berasP=sum(pl,r=>Number(r.beras_kg||0)), berasD=sum(dl,r=>Number(r.beras_kg||0));
   let compBody;
   if(busy) compBody=skeletonRows(4);
   else if(bad) compBody=emptyState('Data gagal dimuat','Periksa koneksi internet Anda.');
-  else if(!pl.length&&!dl.length) compBody=emptyState('Belum ada data tahun '+esc(year),'Data muncul setelah Perhimpunan atau Pendistribusian diisi.');
-  else compBody='<ul class="db-comp-list">'+compRows+'</ul><p class="db-foot">Beras (tidak termasuk dalam jumlah Rp): '+angka.format(berasP)+' kg dikumpulkan · '+angka.format(berasD)+' kg disalurkan</p>';
-  const composition='<section class="db-panel"><div class="db-panel-head"><div><h2>Komposisi per Jenis Dana</h2><p>Perbandingan pengumpulan dan pendistribusian · Tahun '+esc(year)+'</p></div>'+
-    '<div class="db-legend"><span><i class="in"></i>Pengumpulan</span><span><i class="out"></i>Pendistribusian</span></div></div>'+compBody+'</section>';
+  else if(!pl.length&&!dl.length) compBody='';
+  else {
+    const items=PH_COMPONENTS.map(([k,label])=>({label,a:sum(pl,r=>Number(r[k]||0)),b:sum(dl,r=>Number(r[k]||0))}));
+    compBody='<div class="v2-split"><div class="v2-split-main">'+v2Bars(items,{aName:'Pengumpulan',bName:'Pendistribusian',ratio:true})+'</div>'+
+      '<div class="v2-split-side">'+v2Donut([
+        {key:'p',name:'Pengumpulan',parts:items.map(i=>({label:i.label,value:i.a}))},
+        {key:'d',name:'Pendistribusian',parts:items.map(i=>({label:i.label,value:i.b}))}])+'</div></div>'+
+      '<p class="db-foot">Beras (tidak termasuk dalam jumlah Rp): '+angka.format(berasP)+' kg dikumpulkan · '+angka.format(berasD)+' kg disalurkan</p>';
+  }
+  const composition=(empty?'':'<section class="db-panel"><div class="db-panel-head"><div><h2>Komposisi per Jenis Dana</h2><p>Arahkan kursor ke grafik untuk melihat rincian · Tahun '+esc(year)+'</p></div></div>'+compBody+'</section>');
+
+  /* Arus kas bulanan BKU (dari ringkasan transaksi per bulan) */
+  const cfItems=Array.from({length:12},(_,i)=>{
+    const key=year+'-'+String(i+1).padStart(2,'0');
+    const m=summary.filter(r=>String(r.bulan).startsWith(key));
+    const d=new Date(key+'-01T00:00:00Z');
+    return {label:new Intl.DateTimeFormat('id-ID',{month:'short',timeZone:'UTC'}).format(d),full:monthName.format(d),
+      a:m.reduce((t,r)=>t+Number(r.debet||0),0),b:m.reduce((t,r)=>t+Number(r.kredit||0),0)};
+  });
+  const cfIn=sum(cfItems,i=>i.a), cfOut=sum(cfItems,i=>i.b);
+  const cashflow=(!loading&&!failure&&(cfIn||cfOut))?'<section class="db-panel"><div class="db-panel-head"><div><h2>Arus Kas Bulanan</h2><p>Pemasukan dan pengeluaran Buku Kas Umum · Tahun '+esc(year)+'</p></div>'+
+    '<div class="v2-mini"><span class="in">Masuk <b>'+money(cfIn)+'</b></span><span class="out">Keluar <b>'+money(cfOut)+'</b></span><span>Saldo <b>'+money(cfIn-cfOut)+'</b></span></div></div>'+
+    v2Bars(cfItems,{aName:'Pemasukan',bName:'Pengeluaran',ratio:false,aTone:'in',bTone:'out'})+'</section>':'';
+
+  /* Keadaan kosong tahun ini */
+  const otherYears=years.filter(y=>y!==year&&(P.rows.some(r=>String(r.tahun)===y)||D.rows.some(r=>String(r.tahun)===y)));
+  const emptyCard=empty?'<section class="db-panel v2-empty-card"><span class="v2-empty-ico" aria-hidden="true">'+svgIcon('Rekap Laporan')+'</span>'+
+    '<h2>Data tahun '+esc(year)+' belum dipublikasikan</h2>'+
+    '<p>Ringkasan pengumpulan dan pendistribusian akan tampil di sini setelah UPZ desa/kelurahan melengkapi laporannya.'+(otherYears.length?' Anda dapat melihat tahun '+otherYears.slice(0,3).map(y=>'<button type="button" class="v2-linkbtn" data-year="'+y+'">'+y+'</button>').join(', ')+'.':'')+'</p>'+
+    '<div class="v2-empty-actions">'+(admin()?'<button type="button" data-goto="Perhimpunan">Isi Perhimpunan</button><button type="button" class="secondary" data-goto="Data UPZ Desa">Kelola UPZ Desa</button>':'<button type="button" class="secondary" data-goto="Profil">Lihat Profil Lembaga</button>')+'</div></section>':'';
 
   /* Tabel peringkat desa */
   const clean=v=>{const t=String(v??'').trim();return /^[.\-–—_\s]*$/.test(t)?'':t;};
   const LIMIT=5;
   const rankTable=(kind,list)=>{
+    if(empty) return '';
     const tone=kind==='Perhimpunan'?'in':'out';
     const sorted=[...list].sort((x,y)=>phJumlah(y)-phJumlah(x)||String(x.nama_upz).localeCompare(String(y.nama_upz),'id'));
     const total=sum(sorted,phJumlah), top=Math.max(1,...sorted.map(phJumlah));
@@ -624,10 +669,11 @@ function dashboardPage() {
   const parsed=profileVisiMisi(info);
   const visi=parsed.visi||'Mewujudkan UPZ yang profesional, amanah dan terpercaya dalam pengelolaan zakat, infak dan sedekah untuk kesejahteraan umat.';
   const missions=parsed.misi.length?parsed.misi:['Mengoptimalkan penghimpunan zakat, infak dan sedekah.','Menyalurkan dana secara tepat sasaran dan amanah.','Meningkatkan pelayanan kepada masyarakat.','Membangun sinergi dengan berbagai pihak.'];
-  const dl2=(label,value)=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>';
+  const todo=info.alamat&&profileOfficer('ketua')&&info.periode?'':(admin()?'<button type="button" class="v2-linkbtn" data-goto="Profil">Lengkapi profil lembaga →</button>':'');
+  const dl2=(label,value)=>value?'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>':'';
   const side='<div class="db-side">'+
     '<section class="db-panel db-info"><div class="db-info-head"><img src="logo-baznas.png" alt="" width="48" height="48"><div><small>Profil Lembaga</small><h2>'+esc(nama)+'</h2></div></div>'+
-      '<dl>'+dl2('Wilayah',info.wilayah||'Kecamatan Cipeundeuy, Kabupaten Subang')+dl2('Alamat',info.alamat||'Alamat belum diatur pada menu Profil')+dl2('Ketua',profileOfficer('ketua')||'Belum diatur')+dl2('Periode',info.periode||'Belum diatur')+'</dl></section>'+
+      '<dl>'+dl2('Wilayah',info.wilayah||'Kecamatan Cipeundeuy, Kabupaten Subang')+dl2('Alamat',typeof profileAddress==='function'&&info.alamat?profileAddress(info.alamat):info.alamat)+dl2('Ketua',profileOfficer('ketua'))+dl2('Periode',info.periode)+'</dl>'+todo+'</section>'+
     '<section class="db-panel db-vm"><h3><span aria-hidden="true">'+svgIcon('Profil')+'</span>Visi</h3><p class="db-visi">'+esc(visi)+'</p>'+
       '<h3><span aria-hidden="true">'+svgIcon('Rekap Laporan')+'</span>Misi</h3><ol>'+missions.map((m,i)=>'<li><span aria-hidden="true">'+(i+1)+'</span><p>'+esc(m)+'</p></li>').join('')+'</ol></section>'+
     '<section class="db-panel db-quick"><h3>Akses Cepat</h3>'+
@@ -638,7 +684,7 @@ function dashboardPage() {
     '<div class="db-head"><div><p class="db-eyebrow">Ringkasan</p><h1>Dashboard</h1><p class="db-sub">Pengumpulan dan pendistribusian ZIS · '+esc(nama)+'</p></div>'+
     '<div class="db-tools">'+(updated?'<span class="db-updated">'+svgIcon('Kalender')+'Data diperbarui '+updated+'</span>':'')+
     '<label class="db-year">Tahun<select id="dashPhYear">'+years.map(y=>'<option value="'+y+'" '+(y===year?'selected':'')+'>'+y+'</option>').join('')+'</select></label></div></div>'+
-    kpis+'<div class="db-grid"><div class="db-main">'+composition+rankTable('Perhimpunan',pl)+rankTable('Pendistribusian',dl)+'</div>'+side+'</div></div>';
+    kpis+'<div class="db-grid"><div class="db-main">'+emptyCard+composition+cashflow+rankTable('Perhimpunan',pl)+rankTable('Pendistribusian',dl)+'</div>'+side+'</div></div>';
 }
 function heroExtras() {
   const updated=new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
@@ -783,10 +829,12 @@ function phPage(kind) {
   else content = table+cards;
   const printForm = !S.loading&&!S.failure ? phPrintForm(kind,list,year,total,grand) : '';
   return '<section class="panel ph-panel">'+kecTabs()+'<div class="ph-heading"><p class="crumb">'+kind+'</p><h1>'+K.heading+'</h1><p class="muted">'+K.sub+' · Tahun '+esc(year)+'</p></div>'+
-    '<div class="toolbar no-print"><label class="ph-year">Tahun <select id="phYear">'+years.map(y=>'<option value="'+esc(y)+'" '+(y===year?'selected':'')+'>'+esc(y)+'</option>').join('')+'</select></label>'+
-    '<label class="ph-year">Nama Camat <input id="phCamat" maxlength="100" placeholder="Isi sebelum cetak" value="'+esc(phCamat||profileOfficer('camat'))+'"></label>'+
-    '<label class="ph-year">Tanggal laporan <input id="phReportDate" type="date" max="9999-12-31" value="'+esc(phReportDate||today())+'"></label>'+
-    '<span class="ph-tools">'+(canPrint()?'<button type="button" class="secondary" id="phPrint">Cetak Form '+K.form+'</button>':'')+(canEdit?'<button type="button" id="phAdd">Tambah UPZ desa</button>':'<span class="muted">Data otomatis dari menu UPZ Desa</span>')+'</span></div>'+content+printForm+'</section>';
+    '<div class="ph-bar no-print"><label class="ph-year">Tahun <select id="phYear">'+years.map(y=>'<option value="'+esc(y)+'" '+(y===year?'selected':'')+'>'+esc(y)+'</option>').join('')+'</select></label>'+
+    '<div class="ph-actions">'+(canPrint()?'<details class="ph-print"><summary class="v2-btn secondary">Cetak Form '+K.form+'</summary><div class="ph-print-pop">'+
+      '<label>Nama Camat<input id="phCamat" maxlength="100" placeholder="Isi sebelum cetak" value="'+esc(phCamat||profileOfficer('camat'))+'"></label>'+
+      '<label>Tanggal laporan<input id="phReportDate" type="date" max="9999-12-31" value="'+esc(phReportDate||today())+'"></label>'+
+      '<button type="button" id="phPrint">Cetak sekarang</button></div></details>':'')+(canEdit?'<button type="button" id="phAdd">Tambah UPZ desa</button>':'')+'</div></div>'+
+    (canEdit?'':'<p class="ph-note no-print">Data diambil otomatis dari menu UPZ Desa.</p>')+content+printForm+'</section>';
 }
 
 function editPh(record, kind=screen) {
@@ -915,8 +963,8 @@ function render() {
     const label = name==='Login'&&loggedIn()?'Keluar':name;
     return navButton(name,label,name==='Login'&&loggedIn()?'Keluar':name);
   }).join('');
-  const data = summary.filter(r=>!month||r.bulan.startsWith(month));
-  const list = rows.filter(r=>!month||r.tanggal.startsWith(month));
+  const data = summary.filter(r=>inPeriod(r.bulan));
+  const list = rows.filter(r=>inPeriod(r.tanggal));
   let content;
   if(String(screen).startsWith('Menu:')) {
     content = menuListPage(String(screen).slice(5));
@@ -961,10 +1009,17 @@ function render() {
       const matches=!query||[r.no_kwitansi,r.penerima,r.tanggal,r.kriteria,r.uraian].some(value=>String(value||'').toLocaleLowerCase('id').includes(query));
       return matches&&(!transactionCategory||r.kriteria===transactionCategory);
     });
+    if(txSort.key) {
+      const num=['debet','kredit'].includes(txSort.key);
+      selection.sort((a,b)=>txSort.dir*(num?Number(a[txSort.key])-Number(b[txSort.key]):String(a[txSort.key]??'').localeCompare(String(b[txSort.key]??''),'id',{numeric:true}))||Number(a.id)-Number(b.id));
+    }
+    txExportList=selection; txExportLabel=screen+(month?'-'+month:'');
     content = '<section class="panel">'+bkuTabs()+'<p class="crumb">BKU / '+esc(screen)+'</p><h1>'+esc(screen)+'</h1>'+
-      '<div class="toolbar no-print">'+filters()+
-      (admin()?'<button id="add">Tambah '+esc(type?screen:'Transaksi')+'</button>':'')+
-      '</div>'+(admin()?transactionFilters(type?list.filter(r=>Number(r[type])>0):list)+(screen==='Pengeluaran'?pagedLedger(selection):ledger(selection,true)):publicLedger(data,screen))+'</section>';
+      '<div class="toolbar no-print v2-toolbar">'+filters()+
+      (admin()?'<div class="v2-tools"><button type="button" class="secondary" id="txExport" title="Unduh daftar yang sedang tampil">Ekspor Excel</button>'+
+        (canPrint()?'<button type="button" class="secondary" data-goto="Cetak Laporan">Cetak</button>':'')+
+        '<button id="add">Tambah '+esc(type?screen:'Transaksi')+'</button></div>':'')+
+      '</div>'+(admin()?txSummary(selection,type)+transactionFilters(type?list.filter(r=>Number(r[type])>0):list)+(screen==='Pengeluaran'?pagedLedger(selection):ledger(selection,true)):publicLedger(data,screen))+'</section>';
   }
   content = menuBack(screen)+content;
   $('page').innerHTML = content;
@@ -974,9 +1029,16 @@ function render() {
   $('transactionSearch')?.addEventListener('change',e=>{transactionSearch=e.target.value;render();});
   $('transactionCategory')?.addEventListener('change',e=>{transactionCategory=e.target.value;render();});
   document.querySelectorAll('.cat-card').forEach(btn=>btn.addEventListener('click',()=>{const name=btn.dataset.cat||'';if(screen==='BKU'){transactionCategory=name;go('Pengeluaran');return;}transactionCategory=(transactionCategory===name)?'':name;render();}));
-  $('all')?.addEventListener('click',()=>{month='';render();});
+  $('all')?.addEventListener('click',()=>{month='';rangeFrom='';render();});
+  document.querySelectorAll('[data-range]').forEach(b=>b.addEventListener('click',()=>{
+    const now=today().slice(0,7), k=b.dataset.range;
+    month = k==='m1'?now:''; rangeFrom = k==='m3'?shiftMonth(now,-2):k==='y'?now.slice(0,4)+'-01':'';
+    render();
+  }));
+  $('txExport')?.addEventListener('click',()=>v2ExportTx(txExportList,txExportLabel));
   $('print')?.addEventListener('click',()=>{if(canPrint()) kecOpenPreviewPotret(...reportPrintName());});
   $('phYear')?.addEventListener('change',e=>{phState[screen].year=e.target.value;render();});
+  document.querySelectorAll('[data-year]').forEach(b=>b.addEventListener('click',()=>{phState.Perhimpunan.year=phState.Pendistribusian.year=b.dataset.year;render();}));
   $('phAdd')?.addEventListener('click',()=>editPh());
   $('phPrint')?.addEventListener('click',()=>{
     if(!canPrint()) return;
@@ -1108,7 +1170,9 @@ function edit(record) {
 
 async function save(record, body) {
   const buttons=[...$('entry').querySelectorAll('button')];
+  const known=new Set(rows.map(r=>String(r.id))), saveLabel=buttons[0].textContent;
   buttons.forEach(b=>b.disabled=true);
+  buttons[0].classList.add('is-busy'); buttons[0].textContent='Menyimpan…';
   try {
     if(simulated) {
       const index=demo.findIndex(r=>r.id===record?.id);
@@ -1124,13 +1188,15 @@ async function save(record, body) {
     $('modal').close();
     await refresh();
     toast('Transaksi berhasil disimpan.');
+    const fresh=rows.find(r=>!known.has(String(r.id)))||rows.find(r=>String(r.id)===String(record?.id));
+    if(fresh&&typeof v2FlashRow==='function') v2FlashRow(fresh.id);
   } catch(error) {
     const notice=$('entryError');
     if(error.message.includes('bku_simpan_transaksi')) {
       notice.innerHTML='Jalankan <a href="setup-kwitansi-supabase.sql" download>setup-kwitansi-supabase.sql</a> di Supabase SQL Editor, lalu coba simpan lagi.';
     } else notice.textContent=error.message;
   }
-  finally {buttons.forEach(b=>b.disabled=false);}
+  finally {buttons.forEach(b=>b.disabled=false);buttons[0].classList.remove('is-busy');buttons[0].textContent=saveLabel;}
 }
 
 const deletingTransactions = new Set();
