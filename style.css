@@ -2036,3 +2036,9 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
   .bku-report table.tbl-nokw:has(td.report-sequence) th:nth-child(n+6),.bku-report table.tbl-nokw:has(td.report-sequence) td:nth-child(n+6){width:11%}
   .bku-report table.tbl-nokw:has(td.report-sequence) th:nth-child(n+6){text-align:right}
 }
+
+/* Cetak Laporan BKU: kop rapat ke margin kertas (tanpa padding ganda di atas kop) */
+@media print{
+  #page .panel.bku-report,.panel.bku-report{padding:0!important;margin:0!important}
+  .bku-report .letterhead{padding-top:0!important;margin-top:0!important}
+}
