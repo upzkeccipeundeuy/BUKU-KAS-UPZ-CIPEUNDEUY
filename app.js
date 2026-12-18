@@ -449,7 +449,7 @@ function expenseCategoryCards(list) {
   const all = '<button type="button" class="cat-card cat-total'+(screen!=='BKU'&&!transactionCategory?' on':'')+'" data-cat="" aria-pressed="'+(screen!=='BKU'&&!transactionCategory)+'" style="--c:#103c2d">'+
     '<span class="cat-name">Semua kategori</span><strong>'+money(grand/100)+'</strong>'+
     '<small>'+list.length+' transaksi · '+sorted.length+' kategori</small><i class="cat-bar" aria-hidden="true"><b style="width:100%"></b></i></button>';
-  return '<div class="cat-summary no-print"><div class="cat-summary-head"><h2>Ringkasan per kategori</h2><span>'+esc(label)+'</span></div>'+
+  return '<div class="cat-summary no-print"><div class="cat-summary-head"><div><h2>Ringkasan per kategori</h2>'+(screen==='BKU'?'<p class="cat-hint">Klik kartu untuk melihat transaksinya di menu Pengeluaran</p>':'')+'</div><span>'+esc(label)+'</span></div>'+
     '<div class="cat-cards">'+all+sorted.map(([name,g],i)=>card(name,g,i)).join('')+'</div></div>';
 }
 function transactionFilters(list) {
@@ -951,7 +951,7 @@ function render() {
   } else if(screen==='Cetak Laporan') {
     content = bkuTabs()+reportPage();
   } else if(screen==='BKU') {
-    content = '<section class="panel bku-panel">'+bkuTabs()+'<div class="bku-heading"><p class="crumb">BKU / Ringkasan</p><h1>BKU</h1><p class="muted">Ringkasan saldo, pengeluaran per kategori, dan riwayat transaksi.</p></div>'+
+    content = '<section class="panel bku-panel">'+bkuTabs()+'<div class="bku-heading"><p class="crumb">BKU / Ringkasan</p><h1>Ringkasan</h1><p class="muted">Ringkasan saldo, pengeluaran per kategori, dan riwayat transaksi.</p></div>'+
       '<div class="toolbar no-print">'+filters()+'</div>'+bkuSaldoCard(data)+(admin()?expenseCategoryCards(list.filter(r=>Number(r.kredit)>0)):'')+
       bkuHistory(data,list)+'</section>';
   } else {

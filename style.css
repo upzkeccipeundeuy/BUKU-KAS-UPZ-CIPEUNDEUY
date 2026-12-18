@@ -1971,3 +1971,22 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
 @media print{.bku-history-head{background:none}}
 .bku-history .pager{margin:0;padding:12px 18px;border-top:1px solid var(--line,#dce7df);background:#fafcfb}
 @media(max-width:650px){.bku-history .pager{padding:10px 12px}}
+
+/* Perbaikan tampilan Ringkasan (desktop & mobile) */
+.bku-panel .toolbar{justify-content:flex-start;align-items:flex-end;gap:10px 12px}
+.bku-panel .toolbar label{min-width:0;width:auto}
+.bku-panel .toolbar button{min-height:42px;white-space:nowrap}
+.bku-panel .cat-cards{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.cat-summary-head{align-items:center}
+.cat-hint{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--muted)}
+@media(min-width:900px){
+  .bku-saldo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-areas:"top row" "val row";column-gap:28px;align-items:center;padding:20px 24px}
+  .bku-saldo-top{grid-area:top;justify-content:flex-start;gap:10px}
+  .bku-saldo-val{grid-area:val;margin:6px 0 0;font-size:34px}
+  .bku-saldo-row{grid-area:row}
+}
+@media(max-width:650px){
+  .bku-panel .toolbar label{flex:1 1 100%}
+  .bku-panel .toolbar button{flex:1 1 100%}
+  .bku-panel .cat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
