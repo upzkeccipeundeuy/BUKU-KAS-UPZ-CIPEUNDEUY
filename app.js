@@ -309,7 +309,7 @@ function ledger(list, actions, numbered=false) {
     (actions?'<td class="receipt-actions"><button class="secondary" data-edit="'+esc(r.id)+'">Edit</button> '+
       '<button class="secondary" data-receipt="'+esc(r.id)+'">Kwitansi</button>'+
       (screen==='Pemasukan'||screen==='Pengeluaran'?' <button class="danger" data-delete="'+esc(r.id)+'">Hapus</button>':'')+'</td>':'')+'</tr>';
-  }).join(''),actions?'ledger-table':'');
+  }).join(''),actions?'ledger-table ledger-'+(screen==='Pengeluaran'?'out':screen==='Pemasukan'?'in':'all'):'');
 }
 function bkuSaldoCard(data) {
   // Kartu saldo: saldo = total pemasukan - total pengeluaran pada periode yang dipilih

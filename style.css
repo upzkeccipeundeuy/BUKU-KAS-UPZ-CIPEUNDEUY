@@ -1895,3 +1895,36 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
   .bku-report table:not(:has(td.report-sequence)) th:nth-child(n+2),.bku-report table:not(:has(td.report-sequence)) td:nth-child(n+2){width:20%}
   .bku-report .report-totals,.bku-report .report-totals dt,.bku-report .report-totals dd{font-size:8.5pt}
 }
+
+/* ---------- Riwayat transaksi BKU (Pemasukan / Pengeluaran): tabel rapi, tanpa geser samping ---------- */
+/* Kolom yang selalu kosong disembunyikan: Pemasukan tanpa Kredit, Pengeluaran tanpa Debet */
+.ledger-table.ledger-in th:nth-child(7),.ledger-table.ledger-in td:nth-child(7),
+.ledger-table.ledger-out th:nth-child(6),.ledger-table.ledger-out td:nth-child(6){display:none!important}
+@media screen and (min-width:701px){
+  #page .scroll:has(>table.ledger-table){overflow-x:auto;overflow-y:visible;max-height:none;border:1px solid var(--line);border-radius:14px}
+  #page table.ledger-table{table-layout:fixed;width:100%;min-width:980px;font-size:13px;border-collapse:collapse}
+  #page table.ledger-table.ledger-all{min-width:1100px}
+  #page table.ledger-table th{font-size:12px;letter-spacing:.02em;line-height:1.3;padding:11px 8px;white-space:normal;vertical-align:middle}
+  #page table.ledger-table td{padding:11px 8px;line-height:1.45;vertical-align:middle;overflow-wrap:anywhere}
+  #page table.ledger-table td:first-child{font-size:12.5px;font-variant-numeric:tabular-nums}
+  /* lebar kolom: No Kwitansi, Penerima, Tanggal, Kriteria, Uraian (sisa), Debet, Kredit, Saldo, Tindakan */
+  #page table.ledger-table th:nth-child(1){width:15%}
+  #page table.ledger-table th:nth-child(2){width:12%}
+  #page table.ledger-table th:nth-child(3){width:9%}
+  #page table.ledger-table th:nth-child(4){width:12%}
+  #page table.ledger-table th:nth-child(6),#page table.ledger-table th:nth-child(7),#page table.ledger-table th:nth-child(8){width:9%}
+  #page table.ledger-table th:nth-child(9){width:15%}
+  #page table.ledger-table.ledger-all th:nth-child(1){width:12%}
+  #page table.ledger-table.ledger-all th:nth-child(2){width:11%}
+  #page table.ledger-table.ledger-all th:nth-child(4){width:11%}
+  #page table.ledger-table.ledger-all th:nth-child(6),#page table.ledger-table.ledger-all th:nth-child(7),#page table.ledger-table.ledger-all th:nth-child(8){width:9%}
+  #page table.ledger-table th:nth-child(n+6):nth-child(-n+8),#page table.ledger-table td.money{text-align:right}
+  #page table.ledger-table td.money{white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
+  #page table.ledger-table td:nth-child(8).money{font-weight:600}
+  #page table.ledger-table td[data-label="Tanggal"]{white-space:nowrap}
+  #page table.ledger-table .badge{white-space:normal;line-height:1.3;font-size:11.5px;padding:3px 9px;border-radius:10px}
+  /* tombol tindakan ringkas, turun baris bila sempit */
+  #page table.ledger-table td.receipt-actions{white-space:nowrap;text-align:right;padding-left:4px;padding-right:8px}
+  #page table.ledger-table td.receipt-actions button{min-height:30px;padding:4px 8px;margin:2px 0 2px 3px;font-size:12px;border-radius:8px}
+  #page table.ledger-table tbody tr:hover{background:#f3f9f6}
+}
