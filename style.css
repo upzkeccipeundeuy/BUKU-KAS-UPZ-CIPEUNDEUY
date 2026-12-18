@@ -1954,3 +1954,18 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
   .cat-card.cat-total{grid-column:1/-1}
 }
 @media print{.cat-summary{display:none}}
+
+/* Sub menu Ringkasan: tata letak & riwayat transaksi (satu daftar) */
+.bku-panel .bku-heading{margin-bottom:4px}
+.bku-panel .toolbar{margin-bottom:0}
+.bku-panel .cat-summary{margin:18px 0 0}
+.bku-history{margin-top:22px;border:1px solid var(--line,#dce7df);border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 1px 3px #0f2a2010}
+.bku-history-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:14px 18px;background:#f0f6f2;border-bottom:1px solid var(--line,#dce7df)}
+.bku-history-head h2{margin:0;font-size:16px;color:#1b4031}
+.bku-history-head p{margin:2px 0 0;font-size:12.5px;color:var(--muted,#5b6f66)}
+.bku-history-meta{font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;background:#fff;border:1px solid var(--line,#dce7df);color:#214337;text-transform:capitalize}
+.bku-history .scroll{max-width:100%;overflow-x:auto;border:0;border-radius:0;box-shadow:none}
+.bku-history table{min-width:760px;margin:0}
+.bku-history .bku-public-note{margin:14px 18px}
+@media(max-width:650px){.bku-history{margin-top:16px;border-radius:14px}.bku-history-head{padding:12px 14px}}
+@media print{.bku-history-head{background:none}}

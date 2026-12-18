@@ -334,6 +334,22 @@ function bkuMonthly(data, transactions) {
   }).join('')+'</div>';
 }
 
+function kwitansiSort(a,b) {
+  const x=String(a.no_kwitansi||'').trim(), y=String(b.no_kwitansi||'').trim();
+  if(!x!==!y) return x?-1:1;
+  return x.localeCompare(y,'id',{numeric:true})||String(a.tanggal).localeCompare(String(b.tanggal))||Number(a.id)-Number(b.id);
+}
+function bkuHistory(data, transactions) {
+  // Admin: satu daftar riwayat transaksi (tanpa pengelompokan bulan), urut dari nomor kwitansi terkecil.
+  // Akses umum: hanya ringkasan per bulan karena rincian transaksi tidak ditampilkan.
+  if(!admin()) return bkuMonthly(data,transactions);
+  const sorted=[...transactions].sort(kwitansiSort);
+  const label=/^\d{4}-\d{2}$/.test(month)?monthName.format(new Date(month+'-01T00:00:00Z')):'Semua periode';
+  return '<section class="bku-history"><div class="bku-history-head"><div><h2>Riwayat Transaksi</h2><p>Diurutkan dari nomor kwitansi terkecil</p></div>'+
+    '<span class="bku-history-meta">'+esc(label)+' · '+sorted.length+' transaksi</span></div>'+
+    (sorted.length?ledger(sorted,false,true):'<p class="muted bku-public-note">Tidak ada transaksi pada periode ini.</p>')+'</section>';
+}
+
 // Riwayat Pengeluaran dibagi per halaman
 const KREDIT_PER_PAGE = 5;
 let kreditPage = 1, kreditFilterKey = '';
@@ -924,9 +940,9 @@ function render() {
   } else if(screen==='Cetak Laporan') {
     content = bkuTabs()+reportPage();
   } else if(screen==='BKU') {
-    content = '<section class="panel bku-panel">'+bkuTabs()+'<div class="bku-heading"><p class="crumb">BKU / Ringkasan</p><h1>BKU</h1><p class="muted">Ringkasan kas dan rincian transaksi per bulan, dimulai dari Januari.</p></div>'+
+    content = '<section class="panel bku-panel">'+bkuTabs()+'<div class="bku-heading"><p class="crumb">BKU / Ringkasan</p><h1>BKU</h1><p class="muted">Ringkasan saldo, pengeluaran per kategori, dan riwayat transaksi.</p></div>'+
       '<div class="toolbar no-print">'+filters()+'</div>'+bkuSaldoCard(data)+(admin()?expenseCategoryCards(list.filter(r=>Number(r.kredit)>0)):'')+
-      '<div class="bku-month-list">'+bkuMonthly(data,list)+'</div></section>';
+      bkuHistory(data,list)+'</section>';
   } else {
     const type = screen==='Pemasukan'?'debet':screen==='Pengeluaran'?'kredit':'';
     const selection = (type?list.filter(r=>Number(r[type])>0):list).filter(r=>{
