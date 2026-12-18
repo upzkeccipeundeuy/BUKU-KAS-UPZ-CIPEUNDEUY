@@ -58,8 +58,8 @@ async function receiptPrintImage(href,title) {
     if(!tab) return false;
     tab.document.open();
     tab.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+
-      '<style>@page{size:210mm 99mm;margin:0}html,body{margin:0;padding:0;background:#fff}'+
-      'img{display:block;width:100%;height:auto}@media print{img{width:210mm;height:99mm;object-fit:contain}}</style></head><body><img alt="Kwitansi"></body></html>');
+      '<style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff}'+
+      'img{display:block;width:100%;height:auto}@media print{img{display:block;margin:5mm auto 0;width:200mm;height:auto;max-height:96mm;object-fit:contain;object-position:top}}</style></head><body><img alt="Kwitansi"></body></html>');
     tab.document.close();
     const timg=tab.document.querySelector('img');
     await new Promise((resolve,reject)=>{timg.onload=resolve;timg.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));timg.src=href;});
@@ -74,8 +74,8 @@ async function receiptPrintImage(href,title) {
   const doc=frame.contentDocument;
   doc.open();
   doc.write('<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title>'+
-    '<style>@page{size:210mm 99mm;margin:0}html,body{margin:0;padding:0;background:#fff;width:210mm;height:99mm;overflow:hidden}'+
-    'img{display:block;width:210mm;height:99mm;object-fit:contain}</style></head><body><img alt="Kwitansi"></body></html>');
+    '<style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff;width:210mm;height:297mm;overflow:hidden}'+
+    'img{display:block;margin:5mm auto 0;width:200mm;height:auto;max-height:96mm;object-fit:contain;object-position:top}</style></head><body><img alt="Kwitansi"></body></html>');
   doc.close();
   const img=doc.querySelector('img');
   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));img.src=href;});
