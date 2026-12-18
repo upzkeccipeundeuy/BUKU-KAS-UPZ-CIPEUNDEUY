@@ -59,7 +59,7 @@ async function receiptPrintImage(href,title) {
     tab.document.open();
     tab.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+
       '<style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff}'+
-      'img{display:block;width:100%;height:auto}@media print{img{display:block;margin:5mm auto 0;width:200mm;height:auto;max-height:96mm;object-fit:contain;object-position:top}}</style></head><body><img alt="Kwitansi"></body></html>');
+      'img{display:block;width:100%;height:auto}@media print{img{display:block;margin:4mm auto 0;width:200mm;height:auto;max-height:93mm;object-fit:contain;object-position:top}}</style></head><body><img alt="Kwitansi"></body></html>');
     tab.document.close();
     const timg=tab.document.querySelector('img');
     await new Promise((resolve,reject)=>{timg.onload=resolve;timg.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));timg.src=href;});
@@ -75,7 +75,7 @@ async function receiptPrintImage(href,title) {
   doc.open();
   doc.write('<!doctype html><html><head><meta charset="utf-8"><title>'+title+'</title>'+
     '<style>@page{size:A4 portrait;margin:0}html,body{margin:0;padding:0;background:#fff;width:210mm;height:297mm;overflow:hidden}'+
-    'img{display:block;margin:5mm auto 0;width:200mm;height:auto;max-height:96mm;object-fit:contain;object-position:top}</style></head><body><img alt="Kwitansi"></body></html>');
+    'img{display:block;margin:4mm auto 0;width:200mm;height:auto;max-height:93mm;object-fit:contain;object-position:top}</style></head><body><img alt="Kwitansi"></body></html>');
   doc.close();
   const img=doc.querySelector('img');
   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Gambar kwitansi tidak dapat dimuat.'));img.src=href;});
@@ -207,7 +207,7 @@ async function buildReceipt(record, institution, asImage) {
     [incoming?'Penerima Dana':'Lunas Bayar','Bendahara UPZ',officer('bendahara')],
     ['Cipeundeuy, '+date,incoming?'Yang Menyerahkan':'Yang Menerima',party==='—'?'':party]
   ].map(([top,role,person])=>({top,role,name:lines(person||'',250,'bold 16px Arial')}));
-  const signatureHeight=102+Math.max(...signatures.map(s=>s.name.length))*19+20;
+  const signatureHeight=126+Math.max(...signatures.map(s=>s.name.length))*19+20;
   // A4 dibagi 3 = 210 x 99 mm -> rasio 1000 : 471
   const height=Math.max(471,detailsEnd+signatureHeight);
   canvas.width=width*2;
@@ -257,8 +257,8 @@ async function buildReceipt(record, institution, asImage) {
   signatures.forEach((signature,i)=>{
     const x=[170,500,830][i];
     textRows([signature.top,signature.role],x,detailsEnd+10,bodyFont,'center');
-    ctx.beginPath();ctx.moveTo(x-100,detailsEnd+98);ctx.lineTo(x+100,detailsEnd+98);ctx.stroke();
-    textRows(signature.name,x,detailsEnd+102,'bold 16px Arial','center',19);
+    ctx.beginPath();ctx.moveTo(x-100,detailsEnd+122);ctx.lineTo(x+100,detailsEnd+122);ctx.stroke();
+    textRows(signature.name,x,detailsEnd+126,'bold 16px Arial','center',19);
   });
   const jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.94));
   if(!jpeg) throw Error('Gambar kwitansi tidak dapat dibuat.');
