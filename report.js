@@ -79,8 +79,12 @@ function reportPage() {
   const address=info.alamat || 'Jl. Raya Cipeundeuy No. 260 Cipeundeuy – Subang 41272';
   const email=info.email || 'upzkeccipeundeuy1@gmail.com';
   const phone=info.telepon ? 'Telp. '+info.telepon : '';
-  return '<section class="panel bku-report"><div class="toolbar no-print">'+reportFilters()+
-    '<button id="print" '+(!hasData||profileState==='loading'?'disabled':'')+'>Cetak / Simpan PDF</button></div>'+
+  const printIcon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3.5h10V9"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg>';
+  return '<section class="panel bku-report"><div class="report-form no-print">'+
+    '<div class="report-form-head"><h2>Cetak Laporan</h2><p>Pilih periode dan tanggal cetak, lalu cetak atau simpan sebagai PDF.</p></div>'+
+    '<div class="report-form-fields">'+reportFilters()+
+    '<div class="report-form-action"><button type="button" id="print" '+(!hasData||profileState==='loading'?'disabled':'')+'>'+printIcon+'<span>Cetak / Simpan PDF</span></button></div></div></div>'+
+    '<div class="report-preview-label no-print"><span>Pratinjau laporan</span></div>'+
     '<div class="letterhead '+(logo?'has-logo':'')+'">'+(logo?'<img src="'+esc(logo)+'" alt="Logo lembaga">':'')+
     '<div><strong><span class="lh-line">BAZNAS KABUPATEN SUBANG</span><span class="lh-line lh-nowrap">UNIT PENGUMPUL ZAKAT (UPZ) KECAMATAN CIPEUNDEUY</span></strong>'+
     '<div class="letter-contact">'+esc(address)+(phone?'<br>'+esc(phone):'')+'<br>Email '+esc(email)+'</div></div></div>'+

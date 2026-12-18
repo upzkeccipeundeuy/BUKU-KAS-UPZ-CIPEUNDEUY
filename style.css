@@ -1990,3 +1990,18 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
   .bku-panel .toolbar button{flex:1 1 100%}
   .bku-panel .cat-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Form Cetak Laporan BKU */
+.report-form{margin:0 0 4px;padding:18px 20px;border:1px solid var(--line,#e1eae5);border-radius:16px;background:#f7faf8}
+.report-form-head h2{margin:0;font-size:17px;color:#1b4031}
+.report-form-head p{margin:3px 0 0;font-size:13px;color:var(--muted,#63766d)}
+.report-form-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 16px;align-items:end;margin-top:14px}
+.report-form-fields label{min-width:0;width:auto;font-size:13px;font-weight:650;color:#344f43}
+.report-form-fields input,.report-form-fields select{width:100%;min-height:42px;background:#fff}
+.report-form-action{display:flex}
+.report-form-action button{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;white-space:nowrap}
+.report-form-action button:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
+.report-preview-label{display:flex;align-items:center;gap:12px;margin:20px 0 14px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6b7f76}
+.report-preview-label:before,.report-preview-label:after{content:"";flex:1;height:1px;background:var(--line,#e1eae5)}
+@media(max-width:650px){.report-form{padding:14px;border-radius:14px}.report-form-fields{grid-template-columns:1fr}.report-preview-label{margin:16px 0 12px}}
+@media print{.report-form,.report-preview-label{display:none!important}}
