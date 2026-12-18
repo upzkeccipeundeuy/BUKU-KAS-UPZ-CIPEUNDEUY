@@ -2008,3 +2008,12 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
 
 /* Cetak Laporan BKU: hilangkan bingkai/garis di sekeliling laporan */
 @media print{#page .panel.bku-report,.panel.bku-report{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}}
+
+/* Pratinjau laporan BKU di layar: tabel tampil penuh (tanpa scroll di dalam tabel), Saldo tidak terpotong */
+@media screen{
+  #page .bku-report .scroll,#page .bku-history .scroll{max-height:none!important;overflow-y:visible;overflow-x:auto}
+  #page .bku-report thead,#page .bku-report th,#page .bku-history thead,#page .bku-history th{position:static}
+  #page .bku-report table{white-space:normal;table-layout:auto}
+  #page .bku-report th,#page .bku-report td.money,#page .bku-report td:nth-child(2),#page .bku-report td:nth-child(4){white-space:nowrap}
+  #page .bku-report td{vertical-align:top}
+}
