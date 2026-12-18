@@ -2005,3 +2005,6 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
 .report-preview-label:before,.report-preview-label:after{content:"";flex:1;height:1px;background:var(--line,#e1eae5)}
 @media(max-width:650px){.report-form{padding:14px;border-radius:14px}.report-form-fields{grid-template-columns:1fr}.report-preview-label{margin:16px 0 12px}}
 @media print{.report-form,.report-preview-label{display:none!important}}
+
+/* Cetak Laporan BKU: hilangkan bingkai/garis di sekeliling laporan */
+@media print{#page .panel.bku-report,.panel.bku-report{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}}
