@@ -71,7 +71,7 @@ function reportPage() {
   const openingLabel=reportPeriod==='year'?'Sisa saldo tahun lalu':'Sisa saldo bulan lalu';
   const openingRow={tanggal:startDate,uraian:openingLabel,saldo:opening};
   const reportRows=startDate&&hasData?[openingRow,...list]:list;
-  const table=admin()?ledger(reportRows.map(row=>({...row,tanggal:formatReportDate(row.tanggal)})),false,true)
+  const table=admin()?ledger(reportRows.map(row=>({...row,tanggal:formatReportDate(row.tanggal)})),false,true,0,true)
     : makeTable(['Uraian','Pemasukan','Pengeluaran','Saldo'],
       hasData?(startDate?'<tr><td>'+openingLabel+'</td><td class="money">—</td><td class="money">—</td><td class="money">'+money(opening)+'</td></tr>':'')+
       '<tr><td>Mutasi periode</td><td class="money">'+money(debet)+'</td><td class="money">'+money(kredit)+'</td><td class="money">'+money(closing)+'</td></tr>':'');

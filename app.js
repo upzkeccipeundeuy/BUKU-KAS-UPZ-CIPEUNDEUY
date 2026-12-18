@@ -289,8 +289,8 @@ function makeTable(headers, content, cls='') {
   return '<div class="scroll"><table'+(cls?' class="'+cls+'"':'')+'><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
     (content || '<tr><td class="empty" colspan="'+headers.length+'">'+(loading?skeletonRows(4):failure?emptyState('Data belum tersedia','Silakan coba lagi beberapa saat.'):emptyState('Belum ada transaksi','Tidak ada transaksi pada periode ini.'))+'</td></tr>')+'</tbody></table></div>';
 }
-function ledger(list, actions, numbered=false, offset=0) {
-  const columns = ['No Kwitansi','Penerima','Tanggal','Kriteria','Uraian','Debet','Kredit','Saldo'];
+function ledger(list, actions, numbered=false, offset=0, hideKwitansi=false) {
+  const columns = ['No Kwitansi','Penerima','Tanggal','Kriteria','Uraian','Debet','Kredit','Saldo'].filter(c=>!(hideKwitansi&&c==='No Kwitansi'));
   if(numbered) columns.unshift('No.');
   if(actions) columns.push('Tindakan');
   let sequence=offset;
@@ -301,7 +301,7 @@ function ledger(list, actions, numbered=false, offset=0) {
     let i=numbered?1:0;
     return '<tr>'+
     (numbered?'<td class="report-sequence">'+(r.id == null?'—':++sequence)+'</td>':'')+
-    '<td'+lab(i++)+'>'+esc(r.no_kwitansi)+'</td><td'+lab(i++)+'>'+esc(r.penerima)+'</td><td'+lab(i++)+'>'+esc(r.tanggal)+'</td>'+
+    (hideKwitansi?'':'<td'+lab(i++)+'>'+esc(r.no_kwitansi)+'</td>')+'<td'+lab(i++)+'>'+esc(r.penerima)+'</td><td'+lab(i++)+'>'+esc(r.tanggal)+'</td>'+
     '<td'+lab(i++)+'>'+(actions?badge(r.kriteria):esc(r.kriteria))+'</td><td'+lab(i++)+'>'+esc(r.uraian)+'</td>'+
     (actions?amt(r.debet,'in').replace('<td','<td'+lab(i++)):'<td class="money">'+money(r.debet)+'</td>')+
     (actions?amt(r.kredit,'out').replace('<td','<td'+lab(i++)):'<td class="money">'+money(r.kredit)+'</td>')+
@@ -309,7 +309,7 @@ function ledger(list, actions, numbered=false, offset=0) {
     (actions?'<td class="receipt-actions"><button class="secondary" data-edit="'+esc(r.id)+'">Edit</button> '+
       '<button class="secondary" data-receipt="'+esc(r.id)+'">Kwitansi</button>'+
       (screen==='Pemasukan'||screen==='Pengeluaran'?' <button class="danger" data-delete="'+esc(r.id)+'">Hapus</button>':'')+'</td>':'')+'</tr>';
-  }).join(''),actions?'ledger-table ledger-'+(screen==='Pengeluaran'?'out':screen==='Pemasukan'?'in':'all'):'');
+  }).join(''),(actions?'ledger-table ledger-'+(screen==='Pengeluaran'?'out':screen==='Pemasukan'?'in':'all'):'')+(hideKwitansi?'tbl-nokw':''));
 }
 function bkuSaldoCard(data) {
   // Kartu saldo: saldo = total pemasukan - total pengeluaran pada periode yang dipilih
