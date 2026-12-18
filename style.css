@@ -1969,3 +1969,5 @@ tr.xl-error td{background:#fff6f5}.xl-note{color:#a23c37;font-size:12.5px;white-
 .bku-history .bku-public-note{margin:14px 18px}
 @media(max-width:650px){.bku-history{margin-top:16px;border-radius:14px}.bku-history-head{padding:12px 14px}}
 @media print{.bku-history-head{background:none}}
+.bku-history .pager{margin:0;padding:12px 18px;border-top:1px solid var(--line,#dce7df);background:#fafcfb}
+@media(max-width:650px){.bku-history .pager{padding:10px 12px}}

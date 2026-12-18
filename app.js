@@ -289,11 +289,11 @@ function makeTable(headers, content, cls='') {
   return '<div class="scroll"><table'+(cls?' class="'+cls+'"':'')+'><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+
     (content || '<tr><td class="empty" colspan="'+headers.length+'">'+(loading?skeletonRows(4):failure?emptyState('Data belum tersedia','Silakan coba lagi beberapa saat.'):emptyState('Belum ada transaksi','Tidak ada transaksi pada periode ini.'))+'</td></tr>')+'</tbody></table></div>';
 }
-function ledger(list, actions, numbered=false) {
+function ledger(list, actions, numbered=false, offset=0) {
   const columns = ['No Kwitansi','Penerima','Tanggal','Kriteria','Uraian','Debet','Kredit','Saldo'];
   if(numbered) columns.unshift('No.');
   if(actions) columns.push('Tindakan');
-  let sequence=0;
+  let sequence=offset;
   const lab=i=>' data-label="'+columns[i]+'"';
   const badge=v=>{const t=String(v??'');const k=/zakat/i.test(t)?'zakat':/infak|infaq|sedekah/i.test(t)?'infak':/salur|distribusi/i.test(t)?'salur':/operasional/i.test(t)?'ops':'lain';return t?'<span class="badge b-'+k+'">'+esc(t)+'</span>':'—';};
   const amt=(v,cls)=>Number(v)>0?'<td class="money '+cls+'">'+money(v)+'</td>':'<td class="money zero">—</td>';
@@ -339,15 +339,26 @@ function kwitansiSort(a,b) {
   if(!x!==!y) return x?-1:1;
   return x.localeCompare(y,'id',{numeric:true})||String(a.tanggal).localeCompare(String(b.tanggal))||Number(a.id)-Number(b.id);
 }
+const RINGKASAN_PER_PAGE = 5;
+let ringkasanPage = 1, ringkasanKey = '';
 function bkuHistory(data, transactions) {
   // Admin: satu daftar riwayat transaksi (tanpa pengelompokan bulan), urut dari nomor kwitansi terkecil.
   // Akses umum: hanya ringkasan per bulan karena rincian transaksi tidak ditampilkan.
   if(!admin()) return bkuMonthly(data,transactions);
   const sorted=[...transactions].sort(kwitansiSort);
+  if(month!==ringkasanKey) {ringkasanKey=month; ringkasanPage=1;}
+  const pages=Math.max(1,Math.ceil(sorted.length/RINGKASAN_PER_PAGE));
+  ringkasanPage=Math.min(Math.max(1,ringkasanPage),pages);
+  const start=(ringkasanPage-1)*RINGKASAN_PER_PAGE;
+  const rows=sorted.slice(start,start+RINGKASAN_PER_PAGE);
+  const pbtn=(page,label,off)=>'<button type="button" class="secondary" data-rpage="'+page+'"'+(off?' disabled':'')+'>'+label+'</button>';
+  const pager=sorted.length?'<nav class="pager no-print" aria-label="Halaman riwayat transaksi">'+pbtn(ringkasanPage-1,'Sebelumnya',ringkasanPage===1)+
+    '<span>Halaman '+ringkasanPage+' dari '+pages+'<small>'+(start+1)+'–'+(start+rows.length)+' dari '+sorted.length+' transaksi</small></span>'+
+    pbtn(ringkasanPage+1,'Berikutnya',ringkasanPage===pages)+'</nav>':'';
   const label=/^\d{4}-\d{2}$/.test(month)?monthName.format(new Date(month+'-01T00:00:00Z')):'Semua periode';
-  return '<section class="bku-history"><div class="bku-history-head"><div><h2>Riwayat Transaksi</h2><p>Diurutkan dari nomor kwitansi terkecil</p></div>'+
+  return '<section class="bku-history"><div class="bku-history-head"><div><h2>Riwayat Transaksi</h2><p>Diurutkan dari nomor kwitansi terkecil · 5 transaksi per halaman</p></div>'+
     '<span class="bku-history-meta">'+esc(label)+' · '+sorted.length+' transaksi</span></div>'+
-    (sorted.length?ledger(sorted,false,true):'<p class="muted bku-public-note">Tidak ada transaksi pada periode ini.</p>')+'</section>';
+    (sorted.length?ledger(rows,false,true,start)+pager:'<p class="muted bku-public-note">Tidak ada transaksi pada periode ini.</p>')+'</section>';
 }
 
 // Riwayat Pengeluaran dibagi per halaman
@@ -1002,6 +1013,10 @@ function render() {
   document.querySelectorAll('[data-kpage]').forEach(b=>b.addEventListener('click',()=>{
     kreditPage=Number(b.dataset.kpage); render();
     document.querySelector('.ledger-table')?.closest('.scroll').scrollIntoView({block:'start'});
+  }));
+  document.querySelectorAll('[data-rpage]').forEach(b=>b.addEventListener('click',()=>{
+    ringkasanPage=Number(b.dataset.rpage); render();
+    document.querySelector('.bku-history')?.scrollIntoView({block:'start'});
   }));
   $('editProfile')?.addEventListener('click',editInstitution);
   $('editOfficers')?.addEventListener('click',editOfficers);
