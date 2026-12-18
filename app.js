@@ -413,13 +413,13 @@ function expenseCategoryCards(list) {
   const label = /^\d{4}-\d{2}$/.test(month)?monthName.format(new Date(month+'-01T00:00:00Z')):'Semua periode';
   const card = (name,g,index) => {
     const pct = grand?g.cents/grand*100:0;
-    const on = transactionCategory===name;
+    const on = screen!=='BKU' && transactionCategory===name;
     return '<button type="button" class="cat-card'+(on?' on':'')+'" data-cat="'+esc(name)+'" aria-pressed="'+on+'" style="--c:'+CAT_COLORS[index%CAT_COLORS.length]+'">'+
       '<span class="cat-name">'+esc(name)+'</span><strong>'+money(g.cents/100)+'</strong>'+
       '<small>'+g.count+' transaksi · '+catPercent.format(pct)+'%</small>'+
       '<i class="cat-bar" aria-hidden="true"><b style="width:'+Math.max(2,Math.round(pct))+'%"></b></i></button>';
   };
-  const all = '<button type="button" class="cat-card cat-total'+(!transactionCategory?' on':'')+'" data-cat="" aria-pressed="'+(!transactionCategory)+'" style="--c:#103c2d">'+
+  const all = '<button type="button" class="cat-card cat-total'+(screen!=='BKU'&&!transactionCategory?' on':'')+'" data-cat="" aria-pressed="'+(screen!=='BKU'&&!transactionCategory)+'" style="--c:#103c2d">'+
     '<span class="cat-name">Semua kategori</span><strong>'+money(grand/100)+'</strong>'+
     '<small>'+list.length+' transaksi · '+sorted.length+' kategori</small><i class="cat-bar" aria-hidden="true"><b style="width:100%"></b></i></button>';
   return '<div class="cat-summary no-print"><div class="cat-summary-head"><h2>Ringkasan per kategori</h2><span>'+esc(label)+'</span></div>'+
@@ -925,7 +925,7 @@ function render() {
     content = bkuTabs()+reportPage();
   } else if(screen==='BKU') {
     content = '<section class="panel bku-panel">'+bkuTabs()+'<div class="bku-heading"><p class="crumb">BKU / Ringkasan</p><h1>BKU</h1><p class="muted">Ringkasan kas dan rincian transaksi per bulan, dimulai dari Januari.</p></div>'+
-      '<div class="toolbar no-print">'+filters()+'</div>'+bkuSaldoCard(data)+
+      '<div class="toolbar no-print">'+filters()+'</div>'+bkuSaldoCard(data)+(admin()?expenseCategoryCards(list.filter(r=>Number(r.kredit)>0)):'')+
       '<div class="bku-month-list">'+bkuMonthly(data,list)+'</div></section>';
   } else {
     const type = screen==='Pemasukan'?'debet':screen==='Pengeluaran'?'kredit':'';
@@ -937,7 +937,7 @@ function render() {
     content = '<section class="panel">'+bkuTabs()+'<p class="crumb">BKU / '+esc(screen)+'</p><h1>'+esc(screen)+'</h1>'+
       '<div class="toolbar no-print">'+filters()+
       (admin()?'<button id="add">Tambah '+esc(type?screen:'Transaksi')+'</button>':'')+
-      '</div>'+(admin()?(screen==='Pengeluaran'?expenseCategoryCards(list.filter(r=>Number(r.kredit)>0)):'')+transactionFilters(type?list.filter(r=>Number(r[type])>0):list)+(screen==='Pengeluaran'?pagedLedger(selection):ledger(selection,true)):publicLedger(data,screen))+'</section>';
+      '</div>'+(admin()?transactionFilters(type?list.filter(r=>Number(r[type])>0):list)+(screen==='Pengeluaran'?pagedLedger(selection):ledger(selection,true)):publicLedger(data,screen))+'</section>';
   }
   content = menuBack(screen)+content;
   $('page').innerHTML = content;
@@ -946,7 +946,7 @@ function render() {
   $('dashboardYear')?.addEventListener('change',e=>{dashboardYear=e.target.value;render();});
   $('transactionSearch')?.addEventListener('change',e=>{transactionSearch=e.target.value;render();});
   $('transactionCategory')?.addEventListener('change',e=>{transactionCategory=e.target.value;render();});
-  document.querySelectorAll('.cat-card').forEach(btn=>btn.addEventListener('click',()=>{const name=btn.dataset.cat||'';transactionCategory=(transactionCategory===name)?'':name;render();}));
+  document.querySelectorAll('.cat-card').forEach(btn=>btn.addEventListener('click',()=>{const name=btn.dataset.cat||'';if(screen==='BKU'){transactionCategory=name;go('Pengeluaran');return;}transactionCategory=(transactionCategory===name)?'':name;render();}));
   $('all')?.addEventListener('click',()=>{month='';render();});
   $('print')?.addEventListener('click',()=>{if(canPrint()) kecOpenPreviewPotret(...reportPrintName());});
   $('phYear')?.addEventListener('change',e=>{phState[screen].year=e.target.value;render();});
